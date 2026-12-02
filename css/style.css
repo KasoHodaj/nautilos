@@ -2097,7 +2097,6 @@ summary:focus-visible {
 .about-section a:focus-visible,
 .pricing-section a:focus-visible,
 .gallery-section button:focus-visible,
-.faq-section summary:focus-visible,
 .contact-section a:focus-visible {
   outline-color: var(--navy-mid);
 }
@@ -2387,75 +2386,6 @@ summary:focus-visible {
 }
 
 /* ═══════════════════════════════════════════
-   FAQ — added
-═══════════════════════════════════════════ */
-.faq-section {
-  background: var(--sand);
-  text-align: center;
-}
-.faq-list {
-  max-width: 760px;
-  margin: 3rem auto 0;
-  text-align: left;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-.faq-item {
-  background: var(--white);
-  border: 1px solid rgba(201, 169, 110, 0.3);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
-  transition: border-color 0.3s;
-}
-.faq-item[open] {
-  border-color: var(--gold);
-}
-.faq-item summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  min-height: 44px;
-  padding: 1.15rem 1.5rem;
-  list-style: none;
-  font-family: var(--font-display);
-  font-size: 1.25rem;
-  font-weight: 400;
-  color: var(--navy-mid);
-}
-.faq-item summary::-webkit-details-marker {
-  display: none;
-}
-.faq-icon {
-  width: 18px;
-  height: 18px;
-  flex-shrink: 0;
-  fill: none;
-  stroke: var(--gold-dark, #a8865a);
-  stroke-width: 1.6;
-  transition: transform 0.3s var(--ease-out);
-}
-.faq-item[open] .faq-icon {
-  transform: rotate(45deg);
-}
-.faq-answer {
-  padding: 0 1.5rem 1.35rem;
-  font-size: 0.95rem;
-  line-height: 1.75;
-  color: var(--text-mid);
-}
-@media (max-width: 480px) {
-  .faq-item summary {
-    font-size: 1.12rem;
-    padding: 1rem 1.15rem;
-  }
-  .faq-answer {
-    padding: 0 1.15rem 1.15rem;
-  }
-}
-
-/* ═══════════════════════════════════════════
    MOBILE BOOKING BAR — added (below 768px only)
 ═══════════════════════════════════════════ */
 .mobile-book-bar {
@@ -2685,8 +2615,7 @@ html:has(.lightbox[open]) {
   .scroll-line-inner {
     animation: none;
   }
-  .mobile-book-bar,
-  .faq-icon {
+  .mobile-book-bar {
     transition: none;
   }
 }

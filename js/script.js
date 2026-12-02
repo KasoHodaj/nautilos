@@ -137,7 +137,7 @@ desktopNav.addEventListener('change', e => { if (e.matches) closeMobile(); });
 /* ─── ACTIVE SECTION IN NAV ───
    Highlights the nav link of the section in the middle of the screen. */
 const navSectionLinks = Array.from(document.querySelectorAll('.nav-links a[href^="#"], .mobile-menu a[href^="#"]'));
-const spySections = ['about', 'services', 'itinerary', 'gallery', 'faq', 'book', 'contact']
+const spySections = ['about', 'services', 'itinerary', 'gallery', 'book', 'contact']
   .map(id => document.getElementById(id)).filter(Boolean);
 
 function setActiveSection(id) {
@@ -262,7 +262,6 @@ const I18N = {
     'nav.contact': 'Contact',
     'nav.book': 'Book Now',
     'nav.day': 'A Day on Board',
-    'nav.faq': 'FAQ',
     'nav.skip': 'Skip to content',
     'nav.langLabel': 'Switch language to Greek',
     'nav.menuLabel': 'Menu',
@@ -335,20 +334,6 @@ const I18N = {
     'day.s6Alt': 'The sun setting over the sea',
     'day.s7Title': 'Back to Gaios',
     'day.s7Desc': 'Return to Gaios Port.',
-    'faq.eyebrow': 'Good to Know',
-    'faq.title': 'Frequently Asked Questions',
-    'faq.q1': 'What should I bring?',
-    'faq.a1': '[ANSWER FROM OWNER]',
-    'faq.q2': 'What happens if the weather is bad?',
-    'faq.a2': '[ANSWER FROM OWNER]',
-    'faq.q3': 'Can children come on board?',
-    'faq.a3': '[ANSWER FROM OWNER]',
-    'faq.q4': 'Are pets allowed?',
-    'faq.a4': '[ANSWER FROM OWNER]',
-    'faq.q5': 'Can we bring food and drinks?',
-    'faq.a5': '[ANSWER FROM OWNER]',
-    'faq.q6': 'What is your cancellation policy?',
-    'faq.a6': '[ANSWER FROM OWNER]',
     'lightbox.label': 'Photo viewer',
     'lightbox.close': 'Close',
     'lightbox.prev': 'Previous photo',
@@ -420,7 +405,6 @@ const I18N = {
     'nav.contact': 'Επικοινωνία',
     'nav.book': 'Κράτηση',
     'nav.day': 'Μια Μέρα στο Σκάφος',
-    'nav.faq': 'Συχνές Ερωτήσεις',
     'nav.skip': 'Μετάβαση στο περιεχόμενο',
     'nav.langLabel': 'Αλλαγή γλώσσας σε Αγγλικά',
     'nav.menuLabel': 'Μενού',
@@ -494,20 +478,6 @@ const I18N = {
     'day.s6Alt': 'Ο ήλιος δύει πάνω από τη θάλασσα',
     'day.s7Title': 'Πίσω στον Γάιο',
     'day.s7Desc': 'Επιστροφή στο λιμάνι του Γάιου.',
-    'faq.eyebrow': 'Καλό να Ξέρετε',
-    'faq.title': 'Συχνές Ερωτήσεις',
-    'faq.q1': 'Τι να φέρω μαζί μου;',
-    'faq.a1': '[ANSWER FROM OWNER]',
-    'faq.q2': 'Τι γίνεται αν ο καιρός είναι κακός;',
-    'faq.a2': '[ANSWER FROM OWNER]',
-    'faq.q3': 'Μπορούν να έρθουν παιδιά στο σκάφος;',
-    'faq.a3': '[ANSWER FROM OWNER]',
-    'faq.q4': 'Επιτρέπονται τα κατοικίδια;',
-    'faq.a4': '[ANSWER FROM OWNER]',
-    'faq.q5': 'Μπορούμε να φέρουμε φαγητό και ποτά;',
-    'faq.a5': '[ANSWER FROM OWNER]',
-    'faq.q6': 'Ποια είναι η πολιτική ακύρωσης;',
-    'faq.a6': '[ANSWER FROM OWNER]',
     'lightbox.label': 'Προβολή φωτογραφιών',
     'lightbox.close': 'Κλείσιμο',
     'lightbox.prev': 'Προηγούμενη φωτογραφία',
