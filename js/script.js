@@ -1,16 +1,16 @@
-/* ═══ GOOGLE REVIEWS — settings ═══
-   The "Guest Reviews" section loads the latest reviews from the business's
-   Google profile on every visit. It stays hidden until both values are set.
-   Setup (see README.md): a Google Maps Platform API key restricted to this
-   website + "Maps JavaScript API" and "Places API (New)", and the Place ID. */
-const GOOGLE_REVIEWS = {
-  apiKey: '',      // e.g. 'AIza...'
-  placeId: '',     // e.g. 'ChIJ...'
-  minRating: 4,    // show only reviews with at least this many stars
-  maxReviews: 3    // Google returns up to 5 reviews; show at most this many
+/* ═══ GOOGLE REVIEWS (via Featurable) — settings ═══
+   The "Guest Reviews" section loads the latest Google reviews on every visit
+   from Featurable (featurable.com), which syncs them from the Google Business
+   Profile. Manage the widget there; the site only reads its review data and
+   shows it in the site's own style. */
+const REVIEWS = {
+  featurableWidgetId: '0ee2d3cb-396c-483a-8f3f-d70e8910bb19',
+  googleMapsUrl: 'https://maps.google.com/?cid=17283477358302962623', // "Read all reviews" link
+  minRating: 4,   // show only reviews with at least this many stars
+  maxReviews: 3   // newest first
 };
 const reviewsSection = document.getElementById('reviews');
-const reviewsEnabled = Boolean(GOOGLE_REVIEWS.apiKey && GOOGLE_REVIEWS.placeId && reviewsSection);
+const reviewsEnabled = Boolean(REVIEWS.featurableWidgetId && reviewsSection);
 // Unhide before the reveal-on-scroll code below measures the page
 if (reviewsEnabled) reviewsSection.hidden = false;
 
@@ -412,6 +412,8 @@ const I18N = {
     'testi.count': '{n} reviews on Google',
     'testi.rating': 'Rated {r} out of 5',
     'testi.stars': '{n} out of 5 stars',
+    'testi.translated': 'Translated by Google',
+    'testi.write': 'Write a review',
     'footer.desc': 'Boat tours to the Blue Caves, island cruises, and transfers in the Ionian Sea. Gaios, Paxos, Greece. Available May–October.',
     'footer.newsPlaceholder': 'Your email address',
     'footer.newsBtn': 'Coming Soon',
@@ -565,6 +567,8 @@ const I18N = {
     'testi.count': '{n} κριτικές στο Google',
     'testi.rating': 'Βαθμολογία {r} στα 5',
     'testi.stars': '{n} στα 5 αστέρια',
+    'testi.translated': 'Μετάφραση από το Google',
+    'testi.write': 'Γράψτε μια κριτική',
     'footer.desc': 'Εκδρομές στις Γαλάζιες Σπηλιές, κρουαζιέρες και μεταφορές στο Ιόνιο. Γάιος, Παξοί. Διαθέσιμο Μάιο–Οκτώβριο.',
     'footer.newsPlaceholder': 'Η διεύθυνση email σας',
     'footer.newsBtn': 'Έρχεται Σύντομα',
@@ -621,17 +625,26 @@ function toggleLang() {
 // The HTML is already in English; just make sure the toggle offers ΕΛ
 document.querySelectorAll('[data-lang-label]').forEach(el => { el.textContent = 'ΕΛ'; });
 
-/* ─── GOOGLE REVIEWS ───
-   Loads the Google Maps JavaScript API only when the section is about to be
-   seen, fetches the place's rating and reviews, and shows the good ones
-   (GOOGLE_REVIEWS.minRating and up). The review text stays in the language it
-   was written in. If anything fails, only the "Read all reviews" link remains. */
-let reviewsData = null; // { rating, count, reviews: [...] }
+/* ─── GOOGLE REVIEWS (via Featurable) ───
+   Fetches the review data when the section is about to be seen and shows the
+   newest good reviews (REVIEWS.minRating and up). In English the text Google
+   translated is shown (marked as such); in Greek the review as it was written.
+   If anything fails, only the "Read all reviews on Google" link remains. */
+let reviewsData = null; // { rating, count, writeUrl, branding, reviews: [...] }
 
 function reviewsT(key, vars) {
   let str = (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || '';
   Object.keys(vars || {}).forEach(k => { str = str.replace('{' + k + '}', vars[k]); });
   return str;
+}
+
+// Follows the widget's "name display" setting (default: "Nathalie K.")
+function formatReviewerName(name, mode) {
+  const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return 'Google user';
+  if (mode === 'fullName' || parts.length === 1) return parts.join(' ');
+  if (mode === 'firstNamesOnly' || mode === 'firstName') return parts[0];
+  return parts[0] + ' ' + parts[parts.length - 1].charAt(0) + '.';
 }
 
 function renderReviews() {
@@ -641,7 +654,7 @@ function renderReviews() {
   const grid = document.getElementById('reviewsGrid');
 
   if (reviewsData.rating && reviewsData.count) {
-    const r = reviewsData.rating.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const r = Number(reviewsData.rating).toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
     summary.textContent = '';
     const star = document.createElement('span');
     star.className = 'reviews-star';
@@ -650,13 +663,15 @@ function renderReviews() {
     const rating = document.createElement('span');
     rating.textContent = r;
     rating.setAttribute('aria-label', reviewsT('testi.rating', { r }));
-    summary.append(star, rating, ' · ' + reviewsT('testi.count', { n: reviewsData.count.toLocaleString(locale) }));
+    summary.append(star, rating, ' · ' + reviewsT('testi.count', { n: Number(reviewsData.count).toLocaleString(locale) }));
     summary.hidden = false;
   }
 
   const dateFmt = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' });
   grid.textContent = '';
   reviewsData.reviews.forEach(rv => {
+    // English page: Google's English text; Greek page: the review as written
+    const showTranslation = currentLang === 'en' && rv.translated;
     const card = document.createElement('figure');
     card.className = 'testi-card';
 
@@ -668,14 +683,15 @@ function renderReviews() {
 
     const quote = document.createElement('blockquote');
     quote.className = 'testi-quote';
-    if (rv.lang) quote.lang = rv.lang;
-    quote.textContent = '“' + rv.text + '”';
+    if (showTranslation) quote.lang = 'en';
+    quote.textContent = '“' + (showTranslation ? rv.translated : rv.original) + '”';
 
     const author = document.createElement('figcaption');
     author.className = 'testi-author';
-    const name = document.createElement(rv.uri ? 'a' : 'span');
+    const name = document.createElement('span');
     name.textContent = rv.author;
-    if (rv.uri) { name.href = rv.uri; name.target = '_blank'; name.rel = 'noopener noreferrer'; }
+    // Greek names: lets the uppercase style drop the accents (ΝΤΑΝΙΕΛΑ, not ΝΤΑΝΙΈΛΑ)
+    if (/[Ͱ-Ͽἀ-῿]/.test(rv.author)) name.lang = 'el';
     author.append(name);
     if (rv.date) {
       const date = document.createElement('span');
@@ -683,70 +699,71 @@ function renderReviews() {
       date.textContent = dateFmt.format(rv.date);
       author.append(date);
     }
+    if (showTranslation) {
+      const note = document.createElement('span');
+      note.className = 'testi-date';
+      note.textContent = reviewsT('testi.translated');
+      author.append(note);
+    }
 
     card.append(stars, quote, author);
     grid.append(card);
   });
+
+  const write = document.getElementById('reviewsWrite');
+  if (write && reviewsData.writeUrl) { write.href = reviewsData.writeUrl; write.hidden = false; }
+  const credit = document.getElementById('reviewsCredit');
+  if (credit) credit.hidden = !reviewsData.branding;
 }
 
-function loadPlacesLibrary(apiKey) {
-  return new Promise((resolve, reject) => {
-    if (window.google && google.maps && google.maps.importLibrary) {
-      google.maps.importLibrary('places').then(resolve, reject);
-      return;
-    }
-    window.__nautilosMapsReady = () => {
-      delete window.__nautilosMapsReady;
-      google.maps.importLibrary('places').then(resolve, reject);
-    };
-    window.gm_authFailure = () => reject(new Error('Google Maps API key rejected'));
-    const script = document.createElement('script');
-    script.src = 'https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(apiKey) +
-      '&v=weekly&loading=async&callback=__nautilosMapsReady';
-    script.async = true;
-    script.onerror = () => reject(new Error('Google Maps API failed to load'));
-    document.head.appendChild(script);
-  });
-}
-
-async function loadGoogleReviews() {
+async function loadReviews() {
   try {
-    const { Place } = await loadPlacesLibrary(GOOGLE_REVIEWS.apiKey);
-    const place = new Place({ id: GOOGLE_REVIEWS.placeId });
-    await place.fetchFields({ fields: ['rating', 'userRatingCount', 'reviews', 'googleMapsURI'] });
+    const res = await fetch('https://api.featurable.com/v2/widgets/' + encodeURIComponent(REVIEWS.featurableWidgetId));
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    const w = data && data.widget;
+    if (!data.success || !w || w.isExampleReviews) throw new Error('No reviews');
 
-    if (place.googleMapsURI) document.getElementById('reviewsLink').href = place.googleMapsURI;
+    const nameMode = (w.config && w.config.name_display) || 'firstAndLastInitials';
+    const reviews = (w.reviews || [])
+      .map(r => {
+        const text = (r.text || '').trim();
+        const original = (r.originalText || '').trim();
+        return {
+          rating: Math.round((r.rating && r.rating.value) || 0),
+          original: original || text,
+          // Google's English translation, only when the review was written in another language
+          translated: original && original !== text && r.languageCode === 'en' ? text : '',
+          author: formatReviewerName(r.author && r.author.name, nameMode),
+          date: r.publishedAt ? new Date(r.publishedAt) : null
+        };
+      })
+      .filter(r => r.rating >= REVIEWS.minRating && r.original)
+      .sort((a, b) => (b.date || 0) - (a.date || 0))
+      .slice(0, REVIEWS.maxReviews);
 
-    const reviews = (place.reviews || [])
-      .map(r => ({
-        rating: Math.round(r.rating || 0),
-        text: (r.originalText || r.text || '').trim(),
-        lang: r.originalTextLanguageCode || r.textLanguageCode || '',
-        author: (r.authorAttribution && r.authorAttribution.displayName) || 'Google user',
-        uri: (r.authorAttribution && r.authorAttribution.uri) || '',
-        date: r.publishTime ? new Date(r.publishTime) : null
-      }))
-      .filter(r => r.rating >= GOOGLE_REVIEWS.minRating && r.text)
-      .sort((a, b) => (b.rating - a.rating) || ((b.date || 0) - (a.date || 0)))
-      .slice(0, GOOGLE_REVIEWS.maxReviews);
-
-    reviewsData = { rating: place.rating, count: place.userRatingCount, reviews };
+    const summary = w.gbpLocationSummary || {};
+    reviewsData = {
+      rating: summary.rating,
+      count: summary.reviewsCount,
+      writeUrl: summary.writeAReviewUri || '',
+      branding: w.showBranding !== false,
+      reviews
+    };
     renderReviews();
   } catch (err) {
-    // Leave the section with just the "Read all reviews on Google" link
-    if (window.console) console.warn('Google reviews could not be loaded:', err);
+    if (window.console) console.warn('Reviews could not be loaded:', err);
   }
 }
 
 if (reviewsEnabled) {
-  document.getElementById('reviewsLink').href =
-    'https://www.google.com/maps/place/?q=place_id:' + encodeURIComponent(GOOGLE_REVIEWS.placeId);
+  document.getElementById('reviewsLink').href = REVIEWS.googleMapsUrl;
   if ('IntersectionObserver' in window) {
     const reviewsObs = new IntersectionObserver(entries => {
-      if (entries.some(e => e.isIntersecting)) { reviewsObs.disconnect(); loadGoogleReviews(); }
+      if (entries.some(e => e.isIntersecting)) { reviewsObs.disconnect(); loadReviews(); }
     }, { rootMargin: '600px 0px' });
     reviewsObs.observe(reviewsSection);
   } else {
-    loadGoogleReviews();
+    loadReviews();
   }
 }

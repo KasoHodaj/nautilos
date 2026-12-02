@@ -23,24 +23,18 @@ One-page site for Nautilos boat tours & transfers, Gaios Port, Paxos, Greece.
 
 ## Google reviews (Guest Reviews section)
 
-The section after "About" loads the latest reviews from the Google Business
-Profile on every visit and shows only the good ones (4★ and up, max 3). It stays
-hidden until it is configured. To switch it on:
+The section after "About" shows the newest good Google reviews (4★ and up, max 3),
+plus the overall rating and review count. The reviews come from
+[Featurable](https://featurable.com), which syncs them from the Google Business
+Profile automatically; the site reads the widget's data
+(`https://api.featurable.com/v2/widgets/<widget id>`) on every visit and shows it
+in the site's own style, so Featurable's embed script is not used.
 
-1. In [Google Cloud Console](https://console.cloud.google.com/), create a project
-   and add a billing account (Google requires one, even within the free usage).
-2. Enable **Maps JavaScript API** and **Places API (New)**.
-3. Create an **API key** and restrict it:
-   - Application restrictions → Websites: `https://nautilustridentofpaxos.com/*`
-   - API restrictions → only the two APIs above
-4. Set a daily quota limit for Places API (Quotas page), so usage can never
-   exceed the free tier. Each page visit that reaches the section is one request.
-5. Find the **Place ID** with the
-   [Place ID Finder](https://developers.google.com/maps/documentation/places/web-service/place-id).
-6. Put both values in `GOOGLE_REVIEWS` at the top of `js/script.js`.
-
-Notes:
-- Google returns at most 5 reviews per request; the site shows the best of those.
-- The overall rating and review count shown are Google's real totals (all reviews).
-- Review text is shown in its original language, with the author's name, date and
-  a link to all reviews on Google, as Google's terms require.
+- Settings: `REVIEWS` at the top of `js/script.js` (widget id, minimum stars,
+  how many to show, link to all reviews on Google).
+- Featurable dashboard: keep the widget connected to the Google profile. If
+  "allowed domains" is set there, it must include `nautilustridentofpaxos.com`.
+- English page: Google's English translation, marked "Translated by Google".
+  Greek page: each review as it was written.
+- A note says the reviews are a selection, and the overall rating and count are
+  Google's real totals for all reviews.

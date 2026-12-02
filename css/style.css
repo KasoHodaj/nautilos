@@ -1452,6 +1452,26 @@ section {
   letter-spacing: 0.04em;
   color: rgba(255, 255, 255, 0.6);
 }
+.reviews-note a,
+.reviews-credit a {
+  color: rgba(255, 255, 255, 0.78);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color 0.3s;
+}
+.reviews-note a {
+  margin-left: 0.5rem;
+}
+.reviews-note a:hover,
+.reviews-credit a:hover {
+  color: var(--gold);
+}
+.reviews-credit {
+  margin-top: 0.6rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.6);
+}
 @media (max-width: 480px) {
   .reviews-grid .testi-card {
     padding: 1.75rem 1.5rem;

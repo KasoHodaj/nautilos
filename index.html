@@ -181,16 +181,18 @@
   </div>
 </section>
 
-<!-- Google reviews — filled in automatically by js/script.js (see GOOGLE_REVIEWS at the top of it).
-     Stays hidden until an API key and Place ID are set there. -->
+<!-- Google reviews — loaded automatically from Featurable by js/script.js
+     (see REVIEWS at the top of it). Hidden when JavaScript is off. -->
 <section class="testimonials-section" id="reviews" hidden>
   <span class="eyebrow reveal" data-i18n="testi.eyebrow">Guest Reviews</span>
   <h2 class="section-title light reveal reveal-delay-1" data-i18n-html="testi.title">Words from the <em>Open Sea</em></h2>
   <p class="reviews-summary" id="reviewsSummary" hidden></p>
   <div class="testi-grid reviews-grid" id="reviewsGrid"></div>
   <div class="reviews-cta reveal reveal-delay-2">
-    <a class="btn btn-outline-white" id="reviewsLink" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer" data-i18n="testi.all">Read all reviews on Google</a>
-    <p class="reviews-note" data-i18n="testi.note">A selection of our reviews on Google.</p>
+    <a class="btn btn-outline-white" id="reviewsLink" href="https://maps.google.com/?cid=17283477358302962623" target="_blank" rel="noopener noreferrer" data-i18n="testi.all">Read all reviews on Google</a>
+    <p class="reviews-note"><span data-i18n="testi.note">A selection of our reviews on Google.</span>
+      <a id="reviewsWrite" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer" data-i18n="testi.write" hidden>Write a review</a></p>
+    <p class="reviews-credit" id="reviewsCredit" hidden><a href="https://featurable.com" target="_blank" rel="noopener">Reviews by Featurable</a></p>
   </div>
 </section>
 
