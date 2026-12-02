@@ -1,7 +1,30 @@
 <!DOCTYPE html>
+<!--
+  ═══ CONTACT DETAILS — where each value appears (search for the value to find it) ═══
+  Fix a value here by updating EVERY place listed for it.
+
+  Phone    +30 698 086 2785  (+306980862785)
+    · JSON-LD "telephone"                          (in <head>)
+    · WhatsApp button      https://wa.me/306980862785          (#book)
+    · Viber button         viber://chat?number=%2B306980862785  (#book)
+    · Phone link + text    tel:+306980862785                    (#contact)
+    · Call button          tel:+306980862785 + visible text     (#book)
+    · Mobile booking bar   WhatsApp → https://wa.me/306980862785 (#mobileBookBar)
+    · Mobile booking bar   Call → tel:+306980862785              (#mobileBookBar)
+
+  Email    mitsialiscruises@gmail.com
+    · JSON-LD "email"                              (in <head>)
+    · Email link + text    mailto:mitsialiscruises@gmail.com    (#contact)
+    · Footer bottom line   plain text                           (footer)
+
+  Instagram  instagram.com/nautilustrindenofpaxos/   ⚠ "trinden" (brand is "trident")
+    · Instagram button                                          (#book)
+    · Footer social icon                                        (footer)
+-->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<script>document.documentElement.classList.add('js');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Nautilos | Boat Tours, Cruises &amp; Transfers in Paxos, Greece</title>
 <meta name="description" content="Nautilos | private daily boat tours to the Blue Caves of Paxos, full-island cruises around Paxos &amp; Antipaxos, and transfers to Corfu, Igoumenitsa, Sivota, Parga and beyond. Gaios Port, Paxos, Greece.">
@@ -38,17 +61,13 @@
     "addressRegion": "Paxos, Ionian Islands",
     "addressCountry": "GR"
   },
-  "geo": { "@type": "GeoCoordinates", "latitude": 39.19674, "longitude": 20.18536 },
-  "openingHoursSpecification": {
-    "@type": "OpeningHoursSpecification",
-    "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],
-    "opens": "09:00",
-    "closes": "18:00"
-  }
+  "geo": { "@type": "GeoCoordinates", "latitude": 39.19674, "longitude": 20.18536 }
 }
 </script>
 </head>
 <body>
+
+<a href="#about" class="skip-link" data-i18n="nav.skip">Skip to content</a>
 
 <div id="cursor" class="cursor"></div>
 <div id="cursorRing" class="cursor-ring"></div>
@@ -56,7 +75,7 @@
 
 <!-- Nav -->
 <nav id="navbar">
-  <a href="#home" class="logo" aria-label="Nautilos — home">
+  <a href="./" class="logo" data-scroll-top aria-label="Nautilos — home">
     <svg class="logo-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path d="M12 4v16M8 6.5v2.5a4 4 0 008 0V6.5M9.5 4.5L12 2.5l2.5 2M9 20h6" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>
@@ -65,14 +84,14 @@
   <ul class="nav-links nav-links-desktop">
     <li><a href="#about" data-i18n="nav.about">About</a></li>
     <li><a href="#gallery" data-i18n="nav.gallery">Gallery</a></li>
-    <li><a href="#pricing" data-i18n="nav.pricing">Services</a></li>
+    <li><a href="#services" data-i18n="nav.pricing">Services</a></li>
     <li><a href="#contact" data-i18n="nav.contact">Contact</a></li>
-    <li><a href="#booking" class="nav-cta" data-i18n="nav.book">Book Now</a></li>
-    <li><button class="lang-toggle" onclick="toggleLang()" aria-label="Switch language"><span data-lang-label>ΕΛ</span></button></li>
+    <li><a href="#book" class="nav-cta"><span data-i18n="nav.book">Book Now</span><svg class="nav-cta-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
+    <li><button class="lang-toggle" onclick="toggleLang()" aria-label="Switch language to Greek" data-i18n-aria-label="nav.langLabel"><span data-lang-label>ΕΛ</span></button></li>
   </ul>
   <div class="nav-mobile-right">
-    <button class="lang-toggle lang-toggle-mobile" onclick="toggleLang()" aria-label="Switch language"><span data-lang-label>ΕΛ</span></button>
-    <button id="hamburger" class="hamburger" onclick="toggleMobile()" aria-label="Toggle navigation menu" aria-controls="mobileMenu" aria-expanded="false">
+    <button class="lang-toggle lang-toggle-mobile" onclick="toggleLang()" aria-label="Switch language to Greek" data-i18n-aria-label="nav.langLabel"><span data-lang-label>ΕΛ</span></button>
+    <button id="hamburger" class="hamburger" onclick="toggleMobile()" aria-label="Menu" data-i18n-aria-label="nav.menuLabel" aria-controls="mobileMenu" aria-expanded="false">
       <span></span><span></span><span></span>
     </button>
   </div>
@@ -82,10 +101,12 @@
 <div id="mobileMenu" class="mobile-menu">
   <a href="#about" onclick="closeMobile()" data-i18n="nav.about">About</a>
   <a href="#gallery" onclick="closeMobile()" data-i18n="nav.gallery">Gallery</a>
-  <a href="#pricing" onclick="closeMobile()" data-i18n="nav.pricing">Services</a>
+  <a href="#services" onclick="closeMobile()" data-i18n="nav.pricing">Services</a>
+  <a href="#itinerary" onclick="closeMobile()" data-i18n="nav.day">A Day on Board</a>
+  <a href="#faq" onclick="closeMobile()" data-i18n="nav.faq">FAQ</a>
   <a href="#contact" onclick="closeMobile()" data-i18n="nav.contact">Contact</a>
   <div class="mobile-menu-cta">
-    <a href="#booking" class="btn btn-gold" onclick="closeMobile()" data-i18n="nav.book">Book Now</a>
+    <a href="#book" class="btn btn-gold" onclick="closeMobile()" data-i18n="nav.book">Book Now</a>
   </div>
 </div>
 
@@ -95,9 +116,9 @@
   <div class="hero-content">
     <span class="hero-eyebrow" data-i18n="hero.eyebrow">Paxos &amp; Antipaxos, Ionian Sea</span>
     <h1 class="hero-title" data-i18n-html="hero.title">Experience the<br>Magic of Paxos<br><em>with Nautilos.</em></h1>
-    <p class="hero-sub" data-i18n="hero.sub">Tours to the Blue Caves, full-island cruises around Paxos and Antipaxos, and transfers across the Ionian</p>
+    <p class="hero-sub" data-i18n="hero.sub">Tours to the Blue Caves, full-island cruises around Paxos and Antipaxos, and transfers across the Ionian - where crystal waters meet timeless elegance.</p>
     <div class="hero-btns">
-      <a href="#booking" class="btn btn-gold" data-i18n="hero.cta1">Reserve Your Day</a>
+      <a href="#book" class="btn btn-gold" data-i18n="hero.cta1">Reserve Your Day</a>
       <a href="#about" class="btn btn-outline-white" data-i18n="hero.cta2">Discover More</a>
     </div>
   </div>
@@ -142,15 +163,18 @@
           </div>
         </div>
         <div class="captain-card">
-          <div class="captain-photo role-captain" role="img" aria-label="Alexandros Mitsialis, captain of Nautilos"></div>
+          <div class="captain-photos">
+            <div class="captain-photo role-captain" role="img" aria-label="Alexandros Mitsialis, captain of Nautilos" data-i18n-aria-label="about.captainPhoto"></div>
+            <div class="captain-photo captain-photo-second role-captain-jetski" role="img" aria-label="Alexandros Mitsialis with a jet ski" data-i18n-aria-label="about.captainPhoto2"></div>
+          </div>
           <div class="captain-info">
             <span class="captain-label" data-i18n="about.captainLabel">Your Captain</span>
             <strong data-i18n="about.captainName">Alexandros Mitsialis</strong>
-            <p data-i18n="about.captainDesc">12+ years navigating the Ionian's hidden coves and coastlines.</p>
+            <p data-i18n="about.captainDesc">12+ years of experience navigating the Ionian's hidden coves and coastlines.</p>
           </div>
         </div>
       </div>
-      <a href="#booking" class="about-link">
+      <a href="#book" class="about-link">
         <span data-i18n="about.link">Discover all amenities</span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </a>
@@ -159,7 +183,7 @@
 </section>
 
 <!-- Pricing + Services -->
-<section class="pricing-section" id="pricing">
+<section class="pricing-section" id="services">
   <span class="eyebrow reveal" data-i18n="pricing.eyebrow">Tours &amp; Transfers</span>
   <h2 class="section-title reveal reveal-delay-1" data-i18n="pricing.title">Your Perfect Day at Sea</h2>
 
@@ -171,77 +195,194 @@
           <path d="M12 7v13M7 12H4a8 8 0 0016 0h-3M8 15l4 3 4-3" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
         <span class="pricing-badge-label" data-i18n="pricing.badge">Daily Charter</span>
-     
-        
+        <!-- PRICE LINE (hidden): to show it, replace [PRICE] here AND in js/script.js
+             (keys 'pricing.from', EN + EL), then remove the "is-hidden" class. -->
+        <p class="pricing-from is-hidden" data-i18n="pricing.from">From €[PRICE] per day</p>
       </div>
       <div class="pricing-body">
         <div class="pricing-includes-label" data-i18n="pricing.includes">What's Included</div>
         <ul class="pricing-list">
-          <li><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="pricing.li1">Professional captain</span></li>
+          <li><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="pricing.li1">Professional captain &amp; crew</span></li>
           <li><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="pricing.li2">Full day cruise</span></li>
-          <li><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="pricing.li3">Swimming stops at Paxos & Antipaxos</span></li>
+          <li><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="pricing.li3">Swimming stops at Antipaxos</span></li>
           <li><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="pricing.li4">Onboard sound system</span></li>
           <li><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="pricing.li6">Up to 10 guests</span></li>
         </ul>
-        <div class="pricing-cta"><a href="#booking" class="btn btn-gold btn-full" data-i18n="pricing.cta">Reserve Your Day</a></div>
+        <div class="pricing-includes-label" data-i18n="pricing.inPrice">Included in the Price</div>
+        <ul class="pricing-list">
+          <li><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="pricing.in1">SUP boards</span></li>
+          <li><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="pricing.in2">Water toys</span></li>
+          <li><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="pricing.in3">Drinks and soft drinks</span></li>
+          <li><svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="pricing.in4">Sunset at sea (on request)</span></li>
+        </ul>
+        <div class="pricing-cta"><a href="#book" class="btn btn-gold btn-full" data-i18n="pricing.cta">Reserve Your Day</a></div>
       </div>
     </div>
   </div>
 
   <div class="services-strip reveal reveal-delay-3">
-    <a href="#booking" class="service-link-card">
+    <a href="#book" class="service-link-card">
       <span class="service-link-icon">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15 9l-2 6-6 2 2-6z" stroke-linejoin="round"/></svg>
       </span>
       <span class="service-link-body">
-        <span class="service-link-title" data-i18n="services.cruiseTitle">Full Island Cruise</span>
-        <span class="service-link-desc" data-i18n="services.cruiseDesc"><br>A relaxed full-day route around both Paxos and Antipaxos — the Blue Caves, every cove, every beach.</span>
-        <span class="service-link-cta" data-i18n="services.enquire">Contact us for a quote</span>
+        <span class="service-link-title" data-i18n="services.cruiseTitle">Full Island Cruise</span><br>
+        <span class="service-link-desc" data-i18n="services.cruiseDesc">A relaxed full-day route around both Paxos and Antipaxos — the Blue Caves, every cove, every beach.</span>
+        <span class="service-link-cta" data-i18n="services.enquire">Contact us for a quote →</span>
       </span>
     </a>
-    <a href="#booking" class="service-link-card">
+    <a href="#book" class="service-link-card">
       <span class="service-link-icon">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M6 17c1.4 1.4 2.8 1.4 4.2 0s2.8-1.4 4.2 0 2.8 1.4 4.2 0M7.5 17l1-6.5h7l1 6.5M10 10.5V7h2.5l1.8 3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </span>
       <span class="service-link-body">
-        <span class="service-link-title" data-i18n="services.transferTitle">Transfers</span>
-        <span class="service-link-desc" data-i18n="services.transferDesc"><br>Corfu, Igoumenitsa, Sivota, Parga or anywhere else on request.</span>
-        <span class="service-link-cta" data-i18n="services.enquire">Contact us for a quote</span>
+        <span class="service-link-title" data-i18n="services.transferTitle">Transfers</span><br>
+        <span class="service-link-desc" data-i18n="services.transferDesc">Corfu, Igoumenitsa, Sivota, Parga — or anywhere else along the coast, on request.</span>
+        <span class="service-link-cta" data-i18n="services.enquire">Contact us for a quote →</span>
       </span>
     </a>
+  </div>
+</section>
+
+<!-- A Day on Board
+     Departure and return are fixed; the stops in between are not in a fixed order
+     (the route is adapted to each group). -->
+<section class="day-section" id="itinerary">
+  <span class="eyebrow reveal" data-i18n="day.eyebrow">Daily Charter</span>
+  <h2 class="section-title light reveal reveal-delay-1" data-i18n="day.title">A Day on Board</h2>
+  <p class="day-sub reveal reveal-delay-2" data-i18n="day.sub">A typical Daily Charter: out from Gaios Port in the morning, back in the evening.</p>
+
+  <div class="day-inner">
+    <div class="day-map-wrap reveal reveal-delay-2">
+      <svg class="day-map" viewBox="0 0 400 384" role="img" aria-labelledby="dayMapTitle">
+        <title id="dayMapTitle" data-i18n="day.mapTitle">Map of Paxos and Antipaxos with the places the Daily Charter visits</title>
+        <path class="day-map-land" d="M220.9,181.8 218.6,177.5 212.7,176.6 211.5,174.7 209.2,174.0 209.0,172.8 208.8,173.7 207.0,173.9 204.3,172.7 202.7,167.7 201.2,166.1 201.3,161.2 198.8,158.6 205.1,151.6 212.5,150.4 214.6,145.6 213.1,144.7 211.1,140.9 209.1,140.6 205.5,142.0 194.5,134.6 192.9,131.9 189.1,131.2 188.1,128.5 186.3,127.0 182.2,128.4 181.1,125.8 181.8,124.2 179.4,122.8 179.5,120.5 177.8,118.9 175.5,119.3 171.6,115.9 171.5,112.7 168.9,113.6 167.1,110.0 164.9,108.3 161.8,108.2 160.1,107.2 158.6,103.5 158.9,98.6 159.5,97.4 163.9,96.4 164.2,94.3 165.5,93.5 164.9,91.1 163.6,90.0 159.3,90.0 158.6,87.7 159.5,85.3 158.2,84.0 158.8,82.7 157.2,80.1 153.3,81.9 151.3,79.7 152.6,77.3 149.5,75.6 147.5,76.0 145.9,72.8 142.0,73.8 140.8,72.6 140.8,74.2 139.3,74.5 137.8,73.1 137.3,69.9 138.1,68.5 142.4,67.2 141.3,66.4 142.3,63.7 141.8,62.5 138.5,62.2 136.0,60.1 135.7,62.0 133.2,63.7 129.8,62.1 125.9,58.6 123.7,60.8 121.0,60.5 121.3,59.7 119.0,58.5 118.1,56.1 115.6,56.8 113.2,55.0 112.7,52.9 111.3,52.5 112.4,49.6 107.6,47.5 105.8,44.9 106.3,43.7 103.0,45.4 102.0,44.4 101.8,40.2 97.3,38.0 96.0,39.1 91.8,38.9 90.5,36.9 91.6,35.0 84.9,31.3 82.6,32.5 81.0,32.2 79.3,30.1 74.6,27.4 68.7,33.5 69.3,35.9 68.3,37.2 69.4,36.3 70.9,38.2 72.3,38.1 73.8,39.4 73.5,42.8 71.1,42.0 69.6,44.0 69.3,43.2 65.0,42.9 59.3,38.7 60.8,29.8 62.8,29.3 64.5,24.7 59.2,23.1 58.5,23.8 60.6,24.8 61.4,28.2 60.3,29.2 57.8,27.7 55.6,29.7 52.7,28.9 53.4,29.4 51.9,29.7 52.4,30.5 51.2,33.0 48.5,33.2 47.4,34.4 47.5,35.4 50.4,36.9 50.0,39.0 46.4,39.5 47.8,42.9 46.5,44.3 44.7,43.7 46.8,46.6 47.8,46.6 47.5,48.3 50.2,48.8 49.1,50.1 50.4,51.3 49.4,57.7 50.9,67.4 48.9,73.4 50.4,74.5 49.9,75.2 49.0,74.6 48.5,76.2 48.7,77.3 51.4,79.1 50.4,80.8 51.2,83.2 49.4,84.4 48.5,88.4 51.7,88.6 53.1,87.6 55.9,88.6 58.2,91.6 57.9,93.6 58.9,93.4 59.1,94.8 62.3,94.7 64.3,93.3 67.0,96.8 69.3,97.1 70.6,95.6 72.7,96.0 71.4,100.2 69.7,100.8 70.0,102.3 68.1,106.7 69.5,107.6 68.8,112.0 71.9,111.0 75.1,111.9 73.5,115.0 75.0,117.5 76.5,117.1 79.1,118.1 79.9,121.1 83.2,121.5 84.4,122.7 83.8,122.5 84.4,124.9 87.6,125.2 89.9,128.3 90.8,131.1 90.1,133.9 88.5,133.8 87.9,135.3 84.6,135.3 82.2,139.1 83.1,141.3 81.6,142.0 84.1,147.3 83.1,150.0 81.8,150.7 82.1,154.3 83.1,154.0 82.8,155.3 85.1,156.5 86.1,158.9 88.6,160.3 88.0,162.0 89.3,161.9 89.6,159.8 92.1,157.9 91.2,156.6 93.1,153.7 93.8,154.5 98.7,153.6 101.5,152.0 102.0,152.7 105.5,152.7 105.9,153.6 107.7,153.0 106.9,153.7 108.9,155.4 107.1,158.7 108.2,160.0 107.2,161.8 104.5,163.5 105.3,164.4 103.7,167.6 107.9,167.3 113.4,168.7 113.0,172.8 114.8,173.1 114.7,174.7 117.8,176.4 118.0,179.2 120.7,181.0 121.1,184.7 124.4,186.9 127.6,185.0 130.4,178.8 131.3,178.9 131.3,183.9 134.4,184.3 136.3,179.7 139.5,179.3 141.7,182.0 140.0,186.2 148.5,188.7 143.3,189.1 141.5,190.2 144.3,189.9 146.4,190.8 147.7,193.9 148.7,193.7 149.3,194.8 148.6,196.6 144.8,197.6 146.9,198.2 148.7,200.8 148.1,204.6 146.3,204.6 145.8,203.1 144.6,203.0 144.2,204.8 139.8,206.2 139.6,208.9 142.4,209.7 142.6,211.1 141.7,211.5 142.5,212.5 146.4,214.5 152.1,214.9 152.8,215.2 151.3,215.6 151.6,216.2 153.3,215.7 154.7,217.0 161.5,215.1 158.8,217.1 159.5,219.1 161.2,220.2 163.0,218.0 168.0,216.3 176.8,216.2 177.7,217.3 177.4,218.9 179.0,218.3 181.0,219.3 178.9,220.8 179.2,222.2 178.3,222.1 180.3,224.5 178.9,226.5 176.8,225.7 175.5,226.3 175.6,228.4 174.3,230.2 177.7,228.5 179.7,228.6 181.6,230.7 183.1,229.7 189.1,232.0 193.1,232.1 194.7,231.0 195.8,231.7 196.4,231.2 195.2,230.8 195.6,230.0 197.4,231.0 197.6,229.7 202.3,226.7 206.5,229.8 210.3,230.1 211.0,231.0 213.4,230.9 216.0,229.4 216.7,230.3 219.8,229.0 231.4,233.8 234.2,234.1 238.3,232.4 240.4,232.7 241.0,231.8 241.5,232.5 245.1,231.7 248.5,233.1 249.7,232.6 253.0,233.7 254.0,233.1 254.2,233.8 254.9,232.7 257.5,234.4 262.3,234.1 264.2,235.3 267.4,235.3 267.9,234.0 265.7,231.0 266.0,224.5 268.6,219.8 264.9,218.5 265.6,214.7 263.8,213.2 259.8,212.8 256.6,210.5 253.4,211.2 252.1,215.5 249.4,217.0 250.6,218.8 253.5,220.0 251.8,222.7 251.8,227.8 247.9,222.3 244.3,222.5 243.8,221.4 246.7,217.0 244.7,214.2 246.9,212.4 245.6,209.0 246.8,206.5 242.7,206.6 243.1,204.1 240.7,201.3 241.3,200.5 245.1,201.0 247.2,200.0 246.9,195.9 246.1,194.8 242.2,195.1 241.0,192.0 237.5,191.5 236.8,189.1 232.5,190.2 229.8,186.2 227.7,186.2 228.0,183.4 223.4,182.9 223.5,180.3Z M345.7,371.4 353.1,368.1 353.4,365.8 354.7,365.7 354.9,364.7 356.1,366.2 356.7,364.2 358.6,364.5 360.3,362.9 365.6,365.0 368.2,364.1 370.4,364.9 372.9,361.5 374.6,361.4 373.3,360.5 374.1,359.5 366.8,356.3 366.1,352.7 364.5,353.5 363.8,355.2 362.7,355.2 361.8,352.3 359.9,350.9 360.8,348.6 354.7,343.5 353.3,344.2 351.3,342.4 348.6,343.6 348.3,341.3 344.2,339.9 344.9,336.5 343.9,334.7 344.6,333.0 344.0,330.8 339.7,332.8 339.0,331.8 339.8,329.5 338.6,329.1 337.5,326.6 338.4,325.3 339.8,325.7 342.5,324.1 339.2,315.4 338.3,317.2 336.6,316.5 335.3,319.1 333.7,316.5 331.3,315.5 330.4,313.5 328.5,315.1 326.9,314.9 324.3,318.2 322.9,318.0 323.3,311.2 317.8,311.3 320.1,307.8 320.9,303.0 318.8,302.7 316.7,300.6 315.8,301.1 316.1,301.9 312.3,303.2 310.1,302.2 308.8,300.6 310.0,297.5 308.1,296.1 305.3,295.6 305.3,293.3 308.0,292.0 307.6,291.1 303.6,289.2 299.2,290.8 297.8,290.0 298.1,287.8 295.2,286.0 294.9,286.9 295.9,287.3 294.6,289.0 294.0,292.3 291.2,293.7 286.0,298.8 285.8,300.8 284.8,301.2 285.7,302.5 283.5,304.0 279.4,303.6 278.8,304.3 274.3,306.8 271.8,306.6 268.7,308.7 267.3,311.1 265.0,311.6 266.2,313.9 267.3,313.9 267.1,312.0 269.0,312.7 269.4,313.9 268.2,314.5 268.0,315.6 269.2,315.8 269.1,315.1 270.8,314.2 274.2,314.7 275.7,313.9 276.9,315.2 276.5,316.6 278.6,316.1 277.7,317.3 279.2,316.9 279.2,315.8 281.7,316.2 282.0,319.0 284.7,322.3 284.2,324.6 282.7,324.8 281.1,326.9 281.4,333.3 282.6,332.8 283.5,333.6 282.9,336.9 283.5,338.4 285.1,339.7 287.4,339.3 290.6,340.7 292.6,340.2 293.8,340.8 299.7,339.7 299.1,338.9 303.3,337.7 304.2,335.7 309.8,335.7 306.6,339.4 309.6,339.9 311.9,341.7 310.9,342.5 311.7,342.9 311.3,344.3 316.5,344.3 319.8,342.4 319.1,343.7 320.1,346.0 321.9,347.2 319.3,348.7 320.4,349.9 324.9,351.2 323.3,352.2 324.1,354.9 328.0,354.8 329.7,352.2 330.8,352.7 330.8,355.1 332.7,355.8 339.1,353.6 340.7,354.9 341.5,356.5 340.5,358.0 337.1,357.8 333.8,361.0 332.9,360.5 333.2,361.0 330.9,361.7 331.7,363.2 330.4,363.1 332.7,365.5 330.9,366.5 332.0,367.7 336.7,366.2 336.9,368.6 340.1,368.9 340.6,369.9 340.8,368.7 345.3,368.0 346.1,368.8Z M202.5,158.0 201.7,158.7 202.9,163.4 205.2,167.9 209.1,171.9 208.5,170.4 209.5,169.4 210.5,170.1 208.6,167.9 209.8,164.8 214.9,164.2 218.1,161.3 217.8,158.7 215.8,156.5 218.4,154.7 218.1,153.4 215.6,152.4 214.2,154.0 209.5,155.7 206.5,155.7Z M267.9,227.9 267.3,231.5 269.3,234.5 273.4,234.8 276.6,233.7 278.0,232.9 278.4,231.0 279.0,227.1 276.1,224.6 270.8,225.0Z M221.4,151.8 223.2,153.2 225.3,151.5 226.0,149.3 228.2,148.1 227.4,147.3 228.9,146.1 226.6,143.9 224.3,142.5 221.9,143.4 220.6,149.3Z"/>
+        <text class="day-map-island" x="92" y="100" data-i18n="day.paxos">Paxos</text>
+        <text class="day-map-island" x="258" y="352" text-anchor="end" data-i18n="day.antipaxos">Antipaxos</text>
+        <g class="day-map-port"><circle cx="214.3" cy="169.2" r="7"/><circle class="day-map-port-dot" cx="214.3" cy="169.2" r="2.5"/><text class="day-map-label" x="226" y="173" data-i18n="day.s1Title">Gaios</text></g>
+        <g class="day-map-stop"><circle cx="68.8" cy="144.1" r="5"/><text class="day-map-label" x="78" y="141" data-i18n="day.s2Title">Blue Caves</text></g>
+        <g class="day-map-stop"><circle cx="110.4" cy="194.3" r="5"/><text class="day-map-label" x="120" y="198" data-i18n="day.s3Title">Ortholithos</text></g>
+        <g class="day-map-stop"><circle cx="274" cy="239.6" r="5"/><text class="day-map-label" x="284" y="243" data-i18n="day.s4Title">Mongonisi</text></g>
+        <g class="day-map-stop"><circle cx="320.8" cy="293.2" r="5"/></g>
+      </svg>
+    </div>
+
+    <div class="day-plan reveal reveal-delay-3">
+      <!-- Departure time: change here AND in js/script.js (key 'day.s1Time', EN + EL). -->
+      <div class="day-port">
+        <span class="day-port-icon"><svg class="day-port-icon-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><path d="M12 7v13M7 12H4a8 8 0 0016 0h-3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <div class="day-stop-body">
+          <span class="day-stop-time" data-i18n="day.s1Time">Departure 09:00</span>
+          <h3 class="day-stop-title" data-i18n="day.s1Title">Gaios</h3>
+          <p data-i18n="day.s1Desc">Departure from Gaios Port.</p>
+        </div>
+      </div>
+
+      <div class="day-see">
+        <h3 class="day-see-title" data-i18n="day.seeTitle">What You'll See</h3>
+        <p class="day-see-note" data-i18n="day.seeNote">The order of the stops is adapted to each group and to the weather.</p>
+        <ul class="day-stops">
+          <li class="day-stop">
+            <img class="day-stop-img" src="assets/blue_caves_1.jpg" width="1014" height="1600" loading="lazy" alt="A swimmer in the deep blue water of a sea cave, seen from the boat" data-i18n-alt="day.s2Alt">
+            <div class="day-stop-body">
+              <h4 class="day-stop-title" data-i18n="day.s2Title">Blue Caves</h4>
+              <p data-i18n="day.s2Desc">Sea caves on the west coast of Paxos, with deep blue water inside.</p>
+            </div>
+          </li>
+          <li class="day-stop">
+            <img class="day-stop-img" src="assets/ortholithos_sunset.jpg" width="736" height="982" loading="lazy" alt="Ortholithos rock at sunset, Paxos" data-i18n-alt="day.s3Alt">
+            <div class="day-stop-body">
+              <h4 class="day-stop-title" data-i18n="day.s3Title">Ortholithos</h4>
+              <p data-i18n="day.s3Desc">A tall rock rising from the sea off the west coast of Paxos.</p>
+            </div>
+          </li>
+          <li class="day-stop">
+            <img class="day-stop-img" src="assets/moggonisi_church.jpg" width="1196" height="1600" loading="lazy" alt="The chapel on Mongonisi seen from the bow of the boat" data-i18n-alt="day.s4Alt">
+            <div class="day-stop-body">
+              <h4 class="day-stop-title" data-i18n="day.s4Title">Mongonisi</h4>
+              <p data-i18n="day.s4Desc">The small island at the southern tip of Paxos, with its chapel by the water.</p>
+            </div>
+          </li>
+          <li class="day-stop">
+            <img class="day-stop-img" src="assets/antipaxos_beach.jpg" width="1309" height="971" loading="lazy" alt="Turquoise water in front of a beach on Antipaxos" data-i18n-alt="day.s5Alt">
+            <div class="day-stop-body">
+              <h4 class="day-stop-title" data-i18n="day.s5Title">Antipaxos</h4>
+              <p data-i18n="day.s5Desc">Swimming stop at the beaches of Antipaxos, in clear turquoise water.</p>
+            </div>
+          </li>
+          <li class="day-stop">
+            <img class="day-stop-img" src="assets/sunset.jpg" width="3963" height="2972" loading="lazy" alt="The sun setting over the sea" data-i18n-alt="day.s6Alt">
+            <div class="day-stop-body">
+              <span class="day-stop-time" data-i18n="day.s6Tag">On request</span>
+              <h4 class="day-stop-title" data-i18n="day.s6Title">Sunset at sea</h4>
+              <p data-i18n="day.s6Desc">Stay out for the sunset, with a later return to Gaios.</p>
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <div class="day-port">
+        <span class="day-port-icon"><svg class="day-port-icon-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><path d="M12 7v13M7 12H4a8 8 0 0016 0h-3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <div class="day-stop-body">
+          <h3 class="day-stop-title" data-i18n="day.s7Title">Back to Gaios</h3>
+          <p data-i18n="day.s7Desc">Return to Gaios Port.</p>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
 <!-- Gallery -->
 <section class="gallery-section" id="gallery">
   <span class="eyebrow reveal" data-i18n="gallery.eyebrow">Visual Journey</span>
-  <h2 class="section-title reveal reveal-delay-1" data-i18n-html="gallery.title">A Glimpse</em></h2>
+  <h2 class="section-title reveal reveal-delay-1" data-i18n-html="gallery.title">A Glimpse</h2>
+  <!-- Each photo is a button that opens the lightbox (see "GALLERY LIGHTBOX" in js/script.js). -->
   <div class="gallery-grid reveal reveal-delay-2">
-    <div class="g-item">
-      <img src="assets/boat_front_day.jpg" alt="The Nautilos anchored by day" loading="lazy">
-      <div class="g-overlay"><span class="g-caption" data-i18n="gallery.c1">The Vessel</span></div>
-    </div>
-    <div class="g-item">
-      <img src="assets/boat_above.jpg" alt="The Nautilos cruising, seen from above" loading="lazy">
-      <div class="g-overlay"><span class="g-caption" data-i18n="gallery.c2">From Above</span></div>
-    </div>
-    <div class="g-item">
-      <img src="assets/boat_night.jpg" alt="The Nautilos at the port at night" loading="lazy">
-      <div class="g-overlay"><span class="g-caption" data-i18n="gallery.c3">Nautilos by Night</span></div>
-    </div>
+    <button type="button" class="g-item">
+      <img src="assets/boat_front_day.jpg" width="736" height="982" alt="The Nautilos anchored by day" data-i18n-alt="gallery.alt1" loading="lazy">
+      <span class="g-overlay"><span class="g-caption" data-i18n="gallery.c1">The Vessel</span></span>
+    </button>
+    <button type="button" class="g-item">
+      <img src="assets/boat_night.jpg" width="1050" height="1400" alt="The Nautilos at the port at night" data-i18n-alt="gallery.alt3" loading="lazy">
+      <span class="g-overlay"><span class="g-caption" data-i18n="gallery.c3">Nautilos by Night</span></span>
+    </button>
+    <button type="button" class="g-item">
+      <img src="assets/ortholithos_sunset.jpg" width="736" height="982" alt="Ortholithos rock at sunset, Paxos" data-i18n-alt="gallery.alt6" loading="lazy">
+      <span class="g-overlay"><span class="g-caption" data-i18n="gallery.c6">Ortholithos at Sunset</span></span>
+    </button>
+    <button type="button" class="g-item">
+      <img src="assets/blue_caves_2.jpg" width="1204" height="1600" alt="Deep blue water inside one of the Blue Caves of Paxos, seen from the boat" data-i18n-alt="gallery.alt4" loading="lazy">
+      <span class="g-overlay"><span class="g-caption" data-i18n="gallery.c4">Blue Caves</span></span>
+    </button>
+    <button type="button" class="g-item">
+      <img src="assets/boat_full.jpg" width="1168" height="1600" alt="Guests relaxing on the bow of the Nautilos in a turquoise bay" data-i18n-alt="gallery.alt8" loading="lazy">
+      <span class="g-overlay"><span class="g-caption" data-i18n="gallery.c8">On Deck</span></span>
+    </button>
+    <button type="button" class="g-item">
+      <img src="assets/side_pic.jpg" width="1085" height="1450" alt="The Nautilos moored at a quay in clear turquoise water" data-i18n-alt="gallery.alt9" loading="lazy">
+      <span class="g-overlay"><span class="g-caption" data-i18n="gallery.c9">At the Quay</span></span>
+    </button>
+    <button type="button" class="g-item">
+      <img src="assets/water_fun.jpg" width="1204" height="1600" alt="Guests swimming and snorkelling in the blue water of a sea cave" data-i18n-alt="gallery.alt10" loading="lazy">
+      <span class="g-overlay"><span class="g-caption" data-i18n="gallery.c10">Swimming in the Caves</span></span>
+    </button>
+    <button type="button" class="g-item">
+      <img src="assets/underwater_pic.jpg" width="936" height="1175" alt="A swimmer diving underwater beneath the arch of a sea cave, with a rock beyond" data-i18n-alt="gallery.alt11" loading="lazy">
+      <span class="g-overlay"><span class="g-caption" data-i18n="gallery.c11">Under the Surface</span></span>
+    </button>
+    <button type="button" class="g-item">
+      <img src="assets/boat_above.jpg" width="736" height="415" alt="The Nautilos cruising, seen from above" data-i18n-alt="gallery.alt2" loading="lazy">
+      <span class="g-overlay"><span class="g-caption" data-i18n="gallery.c2">From Above</span></span>
+    </button>
     <!-- <div class="g-item">
       <img src="assets/nautilos_poster.jpg" alt="Nautilos — tours to the Blue Caves of Paxos, transfers and Antipaxos tours" loading="lazy">
       <div class="g-overlay"><span class="g-caption" data-i18n="gallery.c7">The Nautilos</span></div>
     </div> -->
-    <div class="g-item">
-      <img src="assets/ortholithos_sunset.jpg" alt="Ortholithos rock at sunset, Paxos" loading="lazy">
-      <div class="g-overlay"><span class="g-caption" data-i18n="gallery.c6">Ortholithos at Sunset</span></div>
-    </div>
-    <!-- ── FUTURE IMAGE SLOT ─ copy this block, set src + alt + caption ──
-    <div class="g-item">
-      <img src="assets/YOUR_PHOTO.jpg" alt="Describe the photo" loading="lazy">
-      <div class="g-overlay"><span class="g-caption">Caption Here</span></div>
-    </div>
+    <!-- ── FUTURE IMAGE SLOT ─ copy this block, set src + width/height + alt + caption ──
+    <button type="button" class="g-item">
+      <img src="assets/YOUR_PHOTO.jpg" width="1200" height="1600" alt="Describe the photo" loading="lazy">
+      <span class="g-overlay"><span class="g-caption">Caption Here</span></span>
+    </button>
     ──────────────────────────────────────────────────────────────────── -->
   </div>
   <!-- <a href="#" id="fullGalleryBtn" class="btn btn-outline-navy reveal reveal-delay-3" data-i18n="gallery.viewFull">View Full Gallery</a>
@@ -261,8 +402,41 @@
   </div>
 </section>
 
+<!-- FAQ (native <details>/<summary>, no JS needed).
+     Answers: replace [ANSWER FROM OWNER] here AND in js/script.js (keys 'faq.a1'–'faq.a6', EN + EL). -->
+<section class="faq-section" id="faq">
+  <span class="eyebrow reveal" data-i18n="faq.eyebrow">Good to Know</span>
+  <h2 class="section-title reveal reveal-delay-1" data-i18n="faq.title">Frequently Asked Questions</h2>
+  <div class="faq-list reveal reveal-delay-2">
+    <details class="faq-item">
+      <summary><span data-i18n="faq.q1">What should I bring?</span><svg class="faq-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg></summary>
+      <p class="faq-answer" data-i18n="faq.a1">[ANSWER FROM OWNER]</p>
+    </details>
+    <details class="faq-item">
+      <summary><span data-i18n="faq.q2">What happens if the weather is bad?</span><svg class="faq-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg></summary>
+      <p class="faq-answer" data-i18n="faq.a2">[ANSWER FROM OWNER]</p>
+    </details>
+    <details class="faq-item">
+      <summary><span data-i18n="faq.q3">Can children come on board?</span><svg class="faq-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg></summary>
+      <p class="faq-answer" data-i18n="faq.a3">[ANSWER FROM OWNER]</p>
+    </details>
+    <details class="faq-item">
+      <summary><span data-i18n="faq.q4">Are pets allowed?</span><svg class="faq-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg></summary>
+      <p class="faq-answer" data-i18n="faq.a4">[ANSWER FROM OWNER]</p>
+    </details>
+    <details class="faq-item">
+      <summary><span data-i18n="faq.q5">Can we bring food and drinks?</span><svg class="faq-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg></summary>
+      <p class="faq-answer" data-i18n="faq.a5">[ANSWER FROM OWNER]</p>
+    </details>
+    <details class="faq-item">
+      <summary><span data-i18n="faq.q6">What is your cancellation policy?</span><svg class="faq-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg></summary>
+      <p class="faq-answer" data-i18n="faq.a6">[ANSWER FROM OWNER]</p>
+    </details>
+  </div>
+</section>
+
 <!-- Booking -->
-<section class="booking-section" id="booking">
+<section class="booking-section" id="book">
   <div class="booking-deco"></div>
   <span class="eyebrow reveal" data-i18n="booking.eyebrow">Reserve Your Voyage</span>
   <h2 class="section-title light reveal reveal-delay-1" data-i18n-html="booking.title">Ready to <em>Set Sail?</em></h2>
@@ -279,9 +453,9 @@
       <span class="book-btn-text"><span class="book-btn-name">Viber</span><span class="book-btn-sub" data-i18n="booking.vbSub">Chat on Viber</span></span>
     </a>
 
-    <a href="tel:+306971829629" class="book-btn call">
+    <a href="tel:+306980862785" class="book-btn call">
       <svg class="book-btn-icon" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.6" aria-hidden="true"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.4 0 .8-.2 1z" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <span class="book-btn-text"><span class="book-btn-name" data-i18n="booking.callName">Call</span><span class="book-btn-sub">+30 697 182 9629</span></span>
+      <span class="book-btn-text"><span class="book-btn-name" data-i18n="booking.callName">Call</span><span class="book-btn-sub">+30 698 086 2785</span></span>
     </a>
 
     <a href="https://www.instagram.com/nautilustrindenofpaxos/" class="book-btn ig" target="_blank" rel="noopener noreferrer">
@@ -293,7 +467,7 @@
   <div class="booking-location-wrap reveal reveal-delay-3">
     <div class="location-badge">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M12 21s7-7.5 7-12a7 7 0 10-14 0c0 4.5 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>
-      <span data-i18n-html="booking.location"><strong>Gaios Port, Paxos, Greece</strong></span>
+      <span data-i18n-html="booking.location"><strong>Gaios Port, Paxos</strong> · Daily departures at 09:00</span>
     </div>
   </div>
 </section>
@@ -314,11 +488,11 @@
     <div class="contact-info">
       <div class="contact-info-item">
         <span class="contact-info-label" data-i18n="contact.addressLabel">Departure Point</span>
-        <span class="contact-info-value" data-i18n="contact.addressValue">Gaios Port, Paxos, Ionian Islands, Greece</span>
+        <span class="contact-info-value" data-i18n="contact.addressValue">Gaios Port, Paxos, Ionian Islands</span>
       </div>
       <div class="contact-info-item">
         <span class="contact-info-label" data-i18n="contact.hoursLabel">Season &amp; Hours</span>
-        <span class="contact-info-value" data-i18n="contact.hoursValue">May – October · Daily departures</span>
+        <span class="contact-info-value" data-i18n="contact.hoursValue">May – October</span>
       </div>
       <div class="contact-info-item">
         <span class="contact-info-label" data-i18n="contact.phoneLabel">Phone</span>
@@ -326,7 +500,7 @@
       </div>
       <div class="contact-info-item">
         <span class="contact-info-label">Email</span>
-        <a class="contact-info-value contact-info-link" href="mailto:info@nautilustridentofpaxos.com">mitsialiscruises@gmail.com</a>
+        <a class="contact-info-value contact-info-link" href="mailto:mitsialiscruises@gmail.com">mitsialiscruises@gmail.com</a>
       </div>
     </div>
   </div>
@@ -348,10 +522,12 @@
     <div>
       <h4 class="footer-col-title" data-i18n="footer.quickLinks">Quick Links</h4>
       <ul class="footer-links">
-        <li><a href="#home" data-i18n="footer.home">Home</a></li>
+        <li><a href="./" data-scroll-top data-i18n="footer.home">Home</a></li>
         <li><a href="#about" data-i18n="nav.about">About</a></li>
         <li><a href="#gallery" data-i18n="nav.gallery">Gallery</a></li>
-        <li><a href="#pricing" data-i18n="nav.pricing">Pricing</a></li>
+        <li><a href="#services" data-i18n="nav.pricing">Services</a></li>
+        <li><a href="#itinerary" data-i18n="nav.day">A Day on Board</a></li>
+        <li><a href="#faq" data-i18n="nav.faq">FAQ</a></li>
         <li><a href="#contact" data-i18n="nav.contact">Contact</a></li>
       </ul>
     </div>
@@ -376,6 +552,35 @@
     <span>mitsialiscruises@gmail.com</span>
   </div>
 </footer>
+
+<!-- Mobile booking bar (shown below 768px only; hidden while #book is on screen). -->
+<div id="mobileBookBar" class="mobile-book-bar">
+  <a href="https://wa.me/306980862785" class="mbb-btn mbb-primary" target="_blank" rel="noopener noreferrer">
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+    <span>WhatsApp</span>
+  </a>
+  <a href="tel:+306980862785" class="mbb-btn mbb-secondary">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.4 0 .8-.2 1z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span data-i18n="booking.callName">Call</span>
+  </a>
+</div>
+
+<!-- Gallery lightbox (opened from the gallery photos; see "GALLERY LIGHTBOX" in js/script.js) -->
+<dialog id="lightbox" class="lightbox" aria-label="Photo viewer" data-i18n-aria-label="lightbox.label">
+  <button type="button" class="lightbox-btn lightbox-close" aria-label="Close" data-i18n-aria-label="lightbox.close">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke-linecap="round"/></svg>
+  </button>
+  <button type="button" class="lightbox-btn lightbox-prev" aria-label="Previous photo" data-i18n-aria-label="lightbox.prev">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+  <figure class="lightbox-figure">
+    <img id="lightboxImg" src="data:," alt="">
+    <figcaption class="lightbox-caption"><span id="lightboxCaption"></span><span id="lightboxCount" class="lightbox-count"></span></figcaption>
+  </figure>
+  <button type="button" class="lightbox-btn lightbox-next" aria-label="Next photo" data-i18n-aria-label="lightbox.next">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+</dialog>
 
 <script src="js/script.js"></script>
 </body>

@@ -27,12 +27,70 @@ window.addEventListener('scroll', () => {
   nav.classList.toggle('scrolled', window.scrollY > 60);
 }, { passive: true });
 
-/* ─── REVEAL ON SCROLL ─── */
-const reveals = document.querySelectorAll('.reveal');
-const revealObs = new IntersectionObserver(entries => {
-  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
-}, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
-reveals.forEach(el => revealObs.observe(el));
+/* ─── CLEAN URLS ───
+   1. Old section links (#pricing, #booking, #day — e.g. shared in old messages)
+      jump to the renamed section and the address is corrected.
+   2. "Home" links (logo, footer) scroll to the top and leave the address without a #. */
+const LEGACY_HASHES = { pricing: 'services', booking: 'book', day: 'itinerary', home: '' };
+
+function cleanUrl(hash) {
+  history.replaceState(null, '', location.pathname + location.search + (hash ? '#' + hash : ''));
+}
+function redirectLegacyHash() {
+  const old = location.hash.slice(1);
+  if (!(old in LEGACY_HASHES)) return;
+  const target = LEGACY_HASHES[old];
+  cleanUrl(target);
+  if (target) document.getElementById(target)?.scrollIntoView();
+  else window.scrollTo(0, 0);
+}
+redirectLegacyHash();
+window.addEventListener('hashchange', redirectLegacyHash);
+
+document.querySelectorAll('[data-scroll-top]').forEach(link => {
+  link.addEventListener('click', e => {
+    e.preventDefault();
+    if (typeof closeMobile === 'function') closeMobile();
+    window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    cleanUrl('');
+  });
+});
+
+/* ─── REVEAL ON SCROLL ───
+   Elements are hidden only while <html> has the "js" class (set in <head>).
+   Anything that is on screen OR already scrolled past is revealed — so a fast
+   scroll or an anchor jump (#services, #gallery) never leaves empty sections. */
+let pendingReveals = Array.from(document.querySelectorAll('.reveal'));
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function revealInView() {
+  const limit = window.innerHeight - 40;
+  pendingReveals = pendingReveals.filter(el => {
+    if (el.getBoundingClientRect().top < limit) { el.classList.add('in'); return false; }
+    return true;
+  });
+  if (!pendingReveals.length) {
+    window.removeEventListener('scroll', onRevealScroll);
+    window.removeEventListener('resize', onRevealScroll);
+  }
+}
+let revealTicking = false;
+function onRevealScroll() {
+  if (revealTicking) return;
+  revealTicking = true;
+  requestAnimationFrame(() => { revealTicking = false; revealInView(); });
+}
+
+if (reduceMotion) {
+  pendingReveals.forEach(el => el.classList.add('in'));
+  pendingReveals = [];
+} else {
+  window.addEventListener('scroll', onRevealScroll, { passive: true });
+  window.addEventListener('resize', onRevealScroll, { passive: true });
+  window.addEventListener('hashchange', revealInView);
+  window.addEventListener('load', revealInView);
+  revealInView();
+}
 
 /* ─── MOBILE MENU ─── */
 const menu = document.getElementById('mobileMenu');
@@ -60,8 +118,46 @@ document.addEventListener('click', e => {
 });
 
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && isMobileOpen()) closeMobile();
+  if (!isMobileOpen()) return;
+  if (e.key === 'Escape') { closeMobile(); burger.focus(); return; }
+  // Keep keyboard focus inside the open menu (hamburger + menu links)
+  if (e.key === 'Tab') {
+    const items = [burger, ...menu.querySelectorAll('a')];
+    const first = items[0], last = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    else if (!items.includes(document.activeElement)) { e.preventDefault(); first.focus(); }
+  }
 });
+
+// Close the menu when the window grows to the desktop layout (must match the CSS breakpoint)
+const desktopNav = window.matchMedia('(min-width: 1025px)');
+desktopNav.addEventListener('change', e => { if (e.matches) closeMobile(); });
+
+/* ─── ACTIVE SECTION IN NAV ───
+   Highlights the nav link of the section in the middle of the screen. */
+const navSectionLinks = Array.from(document.querySelectorAll('.nav-links a[href^="#"], .mobile-menu a[href^="#"]'));
+const spySections = ['about', 'services', 'itinerary', 'gallery', 'faq', 'book', 'contact']
+  .map(id => document.getElementById(id)).filter(Boolean);
+
+function setActiveSection(id) {
+  navSectionLinks.forEach(a => {
+    const on = a.getAttribute('href') === '#' + id;
+    a.classList.toggle('is-active', on);
+    if (on) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
+  });
+}
+if ('IntersectionObserver' in window) {
+  const spyObs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) setActiveSection(e.target.id); });
+  }, { rootMargin: '-45% 0px -54% 0px' });
+  spySections.forEach(s => spyObs.observe(s));
+  // Clear the highlight when back on the hero
+  const hero = document.getElementById('home');
+  if (hero) new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) setActiveSection(''); });
+  }, { rootMargin: '-45% 0px -54% 0px' }).observe(hero);
+}
 
 /* ─── FULL GALLERY EXPAND ─── */
 const fullGalleryBtn = document.getElementById('fullGalleryBtn');
@@ -84,6 +180,79 @@ if (fullGalleryBtn && extraGallery) {
   });
 }
 
+/* ─── MOBILE BOOKING BAR ───
+   Visible below 768px (CSS); slides away while "Reserve Your Voyage" is on screen. */
+const mobileBookBar = document.getElementById('mobileBookBar');
+const bookingSection = document.getElementById('book');
+if (mobileBookBar && bookingSection && 'IntersectionObserver' in window) {
+  new IntersectionObserver(entries => {
+    entries.forEach(e => mobileBookBar.classList.toggle('is-away', e.isIntersecting));
+  }).observe(bookingSection);
+}
+
+/* ─── GALLERY LIGHTBOX ───
+   Click / Enter on a photo opens it in a <dialog>. Esc, click outside or ✕ closes;
+   ← → (keys or buttons) move between photos; focus stays inside while open and
+   returns to the photo afterwards. */
+const lightbox = document.getElementById('lightbox');
+const galleryItems = Array.from(document.querySelectorAll('#gallery .gallery-grid .g-item'));
+
+if (lightbox && typeof lightbox.showModal === 'function' && galleryItems.length) {
+  const lbImg = document.getElementById('lightboxImg');
+  const lbCaption = document.getElementById('lightboxCaption');
+  const lbCount = document.getElementById('lightboxCount');
+  let lbIndex = 0;
+  let lbOpener = null;
+
+  function showPhoto(i) {
+    const n = galleryItems.length;
+    lbIndex = (i + n) % n;
+    const item = galleryItems[lbIndex];
+    const img = item.querySelector('img');
+    const cap = item.querySelector('.g-caption');
+    lbImg.src = img.currentSrc || img.src;
+    lbImg.alt = img.alt;
+    lbCaption.textContent = cap ? cap.textContent : '';
+    lbCount.textContent = (lbIndex + 1) + ' / ' + n;
+  }
+
+  galleryItems.forEach((item, i) => {
+    item.addEventListener('click', () => {
+      lbOpener = item;
+      showPhoto(i);
+      lightbox.showModal();
+    });
+  });
+
+  lightbox.querySelector('.lightbox-close').addEventListener('click', () => lightbox.close());
+  lightbox.querySelector('.lightbox-prev').addEventListener('click', () => showPhoto(lbIndex - 1));
+  lightbox.querySelector('.lightbox-next').addEventListener('click', () => showPhoto(lbIndex + 1));
+
+  // Click on the dark area around the photo closes
+  lightbox.addEventListener('click', e => {
+    if (e.target === lightbox || e.target.classList.contains('lightbox-figure')) lightbox.close();
+  });
+
+  lightbox.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft') { e.preventDefault(); showPhoto(lbIndex - 1); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); showPhoto(lbIndex + 1); }
+    else if (e.key === 'Tab') {
+      // Focus trap: cycle between the dialog's buttons
+      const focusables = Array.from(lightbox.querySelectorAll('button'));
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      else if (!lightbox.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+    }
+  });
+
+  // Esc fires "cancel" then "close" natively; return focus to the photo
+  lightbox.addEventListener('close', () => {
+    if (lbOpener) lbOpener.focus();
+  });
+}
+
 /* ─── LANGUAGE TOGGLE (EN / ΕΛ) ─── */
 const I18N = {
   en: {
@@ -92,6 +261,11 @@ const I18N = {
     'nav.pricing': 'Services',
     'nav.contact': 'Contact',
     'nav.book': 'Book Now',
+    'nav.day': 'A Day on Board',
+    'nav.faq': 'FAQ',
+    'nav.skip': 'Skip to content',
+    'nav.langLabel': 'Switch language to Greek',
+    'nav.menuLabel': 'Menu',
     'hero.eyebrow': 'Paxos & Antipaxos, Ionian Sea',
     'hero.title': 'Experience the<br>Magic of Paxos<br><em>with Nautilos.</em>',
     'hero.sub': 'Tours to the Blue Caves, full-island cruises around Paxos and Antipaxos, and transfers across the Ionian - where crystal waters meet timeless elegance.',
@@ -111,6 +285,8 @@ const I18N = {
     'about.ownerDesc': 'Founder of Nautilos — born and raised on these waters.',
     'about.captainLabel': 'Your Captain',
     'about.captainName': 'Alexandros Mitsialis',
+    'about.captainPhoto': 'Alexandros Mitsialis, captain of Nautilos',
+    'about.captainPhoto2': 'Alexandros Mitsialis with a jet ski',
     'about.captainDesc': "12+ years of experience navigating the Ionian's hidden coves and coastlines.",
     'about.link': 'Discover all amenities',
     'pricing.eyebrow': 'Tours & Transfers',
@@ -122,15 +298,68 @@ const I18N = {
     'pricing.li2': 'Full day cruise',
     'pricing.li3': 'Swimming stops at Antipaxos',
     'pricing.li4': 'Onboard sound system',
-    'pricing.li6': 'Up to 8 guests',
+    'pricing.li6': 'Up to 10 guests',
     'pricing.cta': 'Reserve Your Day',
+    'pricing.from': 'From €[PRICE] per day',
+    'pricing.inPrice': 'Included in the Price',
+    'pricing.in1': 'SUP boards',
+    'pricing.in2': 'Water toys',
+    'pricing.in3': 'Drinks and soft drinks',
+    'pricing.in4': 'Sunset at sea (on request)',
+    'day.eyebrow': 'Daily Charter',
+    'day.title': 'A Day on Board',
+    'day.sub': 'A Daily Charter: out from Gaios Port in the morning, back in the evening.',
+    'day.mapTitle': 'Map of Paxos and Antipaxos with the places the Daily Charter visits',
+    'day.seeTitle': "What You'll See",
+    'day.seeNote': 'The order of the stops is adapted to each group and to the weather.',
+    'day.paxos': 'Paxos',
+    'day.antipaxos': 'Antipaxos',
+    'day.s1Time': 'Departure 09:00',
+    'day.s1Title': 'Gaios',
+    'day.s1Desc': 'Departure from Gaios Port.',
+    'day.s2Title': 'Blue Caves',
+    'day.s2Desc': 'Sea caves on the west coast of Paxos, with deep blue water inside.',
+    'day.s2Alt': 'A swimmer in the deep blue water of a sea cave, seen from the boat',
+    'day.s3Title': 'Ortholithos',
+    'day.s3Desc': 'A tall rock rising from the sea off the west coast of Paxos.',
+    'day.s3Alt': 'Ortholithos rock at sunset, Paxos',
+    'day.s4Title': 'Mongonisi',
+    'day.s4Desc': 'The small island at the southern tip of Paxos, with its chapel by the water.',
+    'day.s4Alt': 'The chapel on Mongonisi seen from the bow of the boat',
+    'day.s5Title': 'Antipaxos',
+    'day.s5Desc': 'Swimming stop at the beaches of Antipaxos, in clear turquoise water.',
+    'day.s5Alt': 'Turquoise water in front of a beach on Antipaxos',
+    'day.s6Title': 'Sunset at sea',
+    'day.s6Tag': 'On request',
+    'day.s6Desc': 'Stay out for the sunset, with a later return to Gaios.',
+    'day.s6Alt': 'The sun setting over the sea',
+    'day.s7Title': 'Back to Gaios',
+    'day.s7Desc': 'Return to Gaios Port.',
+    'faq.eyebrow': 'Good to Know',
+    'faq.title': 'Frequently Asked Questions',
+    'faq.q1': 'What should I bring?',
+    'faq.a1': '[ANSWER FROM OWNER]',
+    'faq.q2': 'What happens if the weather is bad?',
+    'faq.a2': '[ANSWER FROM OWNER]',
+    'faq.q3': 'Can children come on board?',
+    'faq.a3': '[ANSWER FROM OWNER]',
+    'faq.q4': 'Are pets allowed?',
+    'faq.a4': '[ANSWER FROM OWNER]',
+    'faq.q5': 'Can we bring food and drinks?',
+    'faq.a5': '[ANSWER FROM OWNER]',
+    'faq.q6': 'What is your cancellation policy?',
+    'faq.a6': '[ANSWER FROM OWNER]',
+    'lightbox.label': 'Photo viewer',
+    'lightbox.close': 'Close',
+    'lightbox.prev': 'Previous photo',
+    'lightbox.next': 'Next photo',
     'services.cruiseTitle': 'Full Island Cruise',
     'services.cruiseDesc': 'A relaxed full-day route around both Paxos and Antipaxos — the Blue Caves, every cove, every beach.',
     'services.transferTitle': 'Transfers',
     'services.transferDesc': 'Corfu, Igoumenitsa, Sivota, Parga — or anywhere else along the coast, on request.',
     'services.enquire': 'Contact us for a quote →',
     'gallery.eyebrow': 'Visual Journey',
-    'gallery.title': 'A Glimpse of <em>Paradise</em>',
+    'gallery.title': 'A Glimpse',
     'gallery.c1': 'The Vessel',
     'gallery.c2': 'From Above',
     'gallery.c3': 'Nautilos by Night',
@@ -138,6 +367,19 @@ const I18N = {
     'gallery.c5': 'Erimitis Beach',
     'gallery.c6': 'Ortholithos at Sunset',
     'gallery.c7': 'The Nautilos',
+    'gallery.c8': 'On Deck',
+    'gallery.c9': 'At the Quay',
+    'gallery.c10': 'Swimming in the Caves',
+    'gallery.c11': 'Under the Surface',
+    'gallery.alt1': 'The Nautilos anchored by day',
+    'gallery.alt2': 'The Nautilos cruising, seen from above',
+    'gallery.alt3': 'The Nautilos at the port at night',
+    'gallery.alt4': 'Deep blue water inside one of the Blue Caves of Paxos, seen from the boat',
+    'gallery.alt6': 'Ortholithos rock at sunset, Paxos',
+    'gallery.alt8': 'Guests relaxing on the bow of the Nautilos in a turquoise bay',
+    'gallery.alt9': 'The Nautilos moored at a quay in clear turquoise water',
+    'gallery.alt10': 'Guests swimming and snorkelling in the blue water of a sea cave',
+    'gallery.alt11': 'A swimmer diving underwater beneath the arch of a sea cave, with a rock beyond',
     'gallery.viewFull': 'View Full Gallery',
     'booking.eyebrow': 'Reserve Your Voyage',
     'booking.title': 'Ready to <em>Set Sail?</em>',
@@ -146,13 +388,14 @@ const I18N = {
     'booking.vbSub': 'Chat on Viber',
     'booking.callName': 'Call',
     'booking.igSub': 'DM us on Instagram',
+    'booking.location': '<strong>Gaios Port, Paxos</strong> · Daily departures at 09:00',
     'contact.eyebrow': 'Find Us',
     'contact.title': 'Gaios Port, <em>Paxos</em>',
     'contact.mapLink': 'Open larger map →',
     'contact.addressLabel': 'Departure Point',
-    'contact.addressValue': 'Gaios Port, Paxos, Ionian Islands, Greece',
+    'contact.addressValue': 'Gaios Port, Paxos, Ionian Islands',
     'contact.hoursLabel': 'Season & Hours',
-    'contact.hoursValue': 'May – October · Daily departures 09:00, return 18:00',
+    'contact.hoursValue': 'May – October',
     'contact.phoneLabel': 'Phone',
     'testi.eyebrow': 'Guest Stories',
     'testi.title': 'Words from the <em>Open Sea</em>',
@@ -176,6 +419,11 @@ const I18N = {
     'nav.pricing': 'Υπηρεσίες',
     'nav.contact': 'Επικοινωνία',
     'nav.book': 'Κράτηση',
+    'nav.day': 'Μια Μέρα στο Σκάφος',
+    'nav.faq': 'Συχνές Ερωτήσεις',
+    'nav.skip': 'Μετάβαση στο περιεχόμενο',
+    'nav.langLabel': 'Αλλαγή γλώσσας σε Αγγλικά',
+    'nav.menuLabel': 'Μενού',
     'hero.eyebrow': 'Παξοί & Αντίπαξοι, Ιόνιο Πέλαγος',
     'hero.title': 'Ζήστε τη<br>Μαγεία των Παξών<br><em>με το Nautilos.</em>',
     'hero.sub': 'Εκδρομές στις Γαλάζιες Σπηλιές, κρουαζιέρες γύρω από Παξούς και Αντίπαξους, και μεταφορές σε όλο το Ιόνιο - εκεί όπου τα κρυστάλλινα νερά συναντούν τη διαχρονική κομψότητα.',
@@ -195,6 +443,8 @@ const I18N = {
     'about.ownerDesc': 'Ιδρυτής του Nautilos - γεννημένος και μεγαλωμένος σε αυτά τα νερά.',
     'about.captainLabel': 'Ο Καπετάνιος',
     'about.captainName': 'Αλέξανδρος Μητσιάλης',
+    'about.captainPhoto': 'Ο Αλέξανδρος Μητσιάλης, καπετάνιος του Nautilos',
+    'about.captainPhoto2': 'Ο Αλέξανδρος Μητσιάλης με τζετ σκι',
     'about.captainDesc': '12+ χρόνια εμπειρίας στους κρυφούς όρμους και τις ακτές του Ιονίου.',
     'about.link': 'Δείτε όλες τις παροχές',
     'pricing.eyebrow': 'Εκδρομές & Μεταφορές',
@@ -209,13 +459,66 @@ const I18N = {
     'pricing.li5': 'Ποτά καλωσορίσματος & εξοπλισμός snorkeling',
     'pricing.li6': 'Έως 10 επιβάτες',
     'pricing.cta': 'Κλείστε τη Μέρα σας',
+    'pricing.from': 'Από €[PRICE] την ημέρα',
+    'pricing.inPrice': 'Περιλαμβάνονται στην Τιμή',
+    'pricing.in1': 'Σανίδες SUP',
+    'pricing.in2': 'Θαλάσσια παιχνίδια',
+    'pricing.in3': 'Ποτά και αναψυκτικά',
+    'pricing.in4': 'Ηλιοβασίλεμα στη θάλασσα (κατόπιν αιτήματος)',
+    'day.eyebrow': 'Ημερήσια Ναύλωση',
+    'day.title': 'Μια Μέρα στο Σκάφος',
+    'day.sub': 'Μια Ημερήσια Ναύλωση: αναχώρηση από το λιμάνι του Γάιου το πρωί, επιστροφή το απόγευμα.',
+    'day.mapTitle': 'Χάρτης Παξών και Αντιπαξών με τα σημεία που επισκέπτεται η Ημερήσια Ναύλωση',
+    'day.seeTitle': 'Τι θα Δείτε',
+    'day.seeNote': 'Η σειρά των στάσεων προσαρμόζεται σε κάθε παρέα και στον καιρό.',
+    'day.paxos': 'Παξοί',
+    'day.antipaxos': 'Αντίπαξοι',
+    'day.s1Time': 'Αναχώρηση 09:00',
+    'day.s1Title': 'Γάιος',
+    'day.s1Desc': 'Αναχώρηση από το λιμάνι του Γάιου.',
+    'day.s2Title': 'Γαλάζιες Σπηλιές',
+    'day.s2Desc': 'Θαλάσσιες σπηλιές στη δυτική ακτή των Παξών, με βαθιά μπλε νερά.',
+    'day.s2Alt': 'Κολύμπι στα βαθιά μπλε νερά μιας θαλάσσιας σπηλιάς, από το σκάφος',
+    'day.s3Title': 'Ορθόλιθος',
+    'day.s3Desc': 'Ψηλός βράχος που υψώνεται μέσα από τη θάλασσα, στη δυτική ακτή των Παξών.',
+    'day.s3Alt': 'Ο βράχος Ορθόλιθος στο ηλιοβασίλεμα, Παξοί',
+    'day.s4Title': 'Μογγονήσι',
+    'day.s4Desc': 'Το μικρό νησί στο νότιο άκρο των Παξών, με το εκκλησάκι του δίπλα στο νερό.',
+    'day.s4Alt': 'Το εκκλησάκι στο Μογγονήσι, από την πλώρη του σκάφους',
+    'day.s5Title': 'Αντίπαξοι',
+    'day.s5Desc': 'Στάση για κολύμπι στις παραλίες των Αντιπαξών, σε καθαρά τιρκουάζ νερά.',
+    'day.s5Alt': 'Τιρκουάζ νερά μπροστά σε παραλία στους Αντίπαξους',
+    'day.s6Title': 'Ηλιοβασίλεμα στη θάλασσα',
+    'day.s6Tag': 'Κατόπιν αιτήματος',
+    'day.s6Desc': 'Μείνετε στη θάλασσα για το ηλιοβασίλεμα, με επιστροφή στον Γάιο αργότερα.',
+    'day.s6Alt': 'Ο ήλιος δύει πάνω από τη θάλασσα',
+    'day.s7Title': 'Πίσω στον Γάιο',
+    'day.s7Desc': 'Επιστροφή στο λιμάνι του Γάιου.',
+    'faq.eyebrow': 'Καλό να Ξέρετε',
+    'faq.title': 'Συχνές Ερωτήσεις',
+    'faq.q1': 'Τι να φέρω μαζί μου;',
+    'faq.a1': '[ANSWER FROM OWNER]',
+    'faq.q2': 'Τι γίνεται αν ο καιρός είναι κακός;',
+    'faq.a2': '[ANSWER FROM OWNER]',
+    'faq.q3': 'Μπορούν να έρθουν παιδιά στο σκάφος;',
+    'faq.a3': '[ANSWER FROM OWNER]',
+    'faq.q4': 'Επιτρέπονται τα κατοικίδια;',
+    'faq.a4': '[ANSWER FROM OWNER]',
+    'faq.q5': 'Μπορούμε να φέρουμε φαγητό και ποτά;',
+    'faq.a5': '[ANSWER FROM OWNER]',
+    'faq.q6': 'Ποια είναι η πολιτική ακύρωσης;',
+    'faq.a6': '[ANSWER FROM OWNER]',
+    'lightbox.label': 'Προβολή φωτογραφιών',
+    'lightbox.close': 'Κλείσιμο',
+    'lightbox.prev': 'Προηγούμενη φωτογραφία',
+    'lightbox.next': 'Επόμενη φωτογραφία',
     'services.cruiseTitle': 'Γύρος του Νησιού',
     'services.cruiseDesc': 'Χαλαρή ολοήμερη διαδρομή γύρω από Παξούς και Αντίπαξους — Γαλάζιες Σπηλιές, κάθε όρμος, κάθε παραλία.',
     'services.transferTitle': 'Μεταφορές',
     'services.transferDesc': 'Κέρκυρα, Ηγουμενίτσα, Σύβοτα, Πάργα - ή οπουδήποτε αλλού στις ακτές, κατόπιν συνεννόησης.',
     'services.enquire': 'Επικοινωνήστε για προσφορά →',
     'gallery.eyebrow': 'Οπτικό Ταξίδι',
-    'gallery.title': 'Μια Ματιά</em>',
+    'gallery.title': 'Μια Ματιά',
     'gallery.c1': 'Το Σκάφος',
     'gallery.c2': 'Από Ψηλά',
     'gallery.c3': 'Το Nautilos τη Νύχτα',
@@ -223,6 +526,19 @@ const I18N = {
     'gallery.c5': 'Παραλία Ερημίτης',
     'gallery.c6': 'Ορθόλιθος στο Ηλιοβασίλεμα',
     'gallery.c7': 'Το Nautilos',
+    'gallery.c8': 'Στο Κατάστρωμα',
+    'gallery.c9': 'Στην Προβλήτα',
+    'gallery.c10': 'Κολύμπι στις Σπηλιές',
+    'gallery.c11': 'Κάτω από την Επιφάνεια',
+    'gallery.alt1': 'Το Nautilos αγκυροβολημένο τη μέρα',
+    'gallery.alt2': 'Το Nautilos εν πλω, από ψηλά',
+    'gallery.alt3': 'Το Nautilos στο λιμάνι τη νύχτα',
+    'gallery.alt4': 'Βαθύ μπλε νερό μέσα σε μία από τις Γαλάζιες Σπηλιές των Παξών, από το σκάφος',
+    'gallery.alt6': 'Ο βράχος Ορθόλιθος στο ηλιοβασίλεμα, Παξοί',
+    'gallery.alt8': 'Επιβάτες χαλαρώνουν στην πλώρη του Nautilos σε έναν τιρκουάζ κόλπο',
+    'gallery.alt9': 'Το Nautilos δεμένο σε προβλήτα, σε καθαρά τιρκουάζ νερά',
+    'gallery.alt10': 'Επιβάτες κολυμπούν με μάσκα στα μπλε νερά μιας θαλάσσιας σπηλιάς',
+    'gallery.alt11': 'Βουτιά κάτω από την αψίδα μιας θαλάσσιας σπηλιάς, με έναν βράχο στο βάθος',
     'gallery.viewFull': 'Δείτε Όλες τις Φωτογραφίες',
     'booking.eyebrow': 'Κλείστε το Ταξίδι σας',
     'booking.title': 'Έτοιμοι να <em>Σαλπάρουμε;</em>',
@@ -280,6 +596,14 @@ function applyLang(lang) {
   document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
     const key = el.getAttribute('data-i18n-placeholder');
     if (dict[key] !== undefined) el.setAttribute('placeholder', dict[key]);
+  });
+  document.querySelectorAll('[data-i18n-alt]').forEach(el => {
+    const key = el.getAttribute('data-i18n-alt');
+    if (dict[key] !== undefined) el.setAttribute('alt', dict[key]);
+  });
+  document.querySelectorAll('[data-i18n-aria-label]').forEach(el => {
+    const key = el.getAttribute('data-i18n-aria-label');
+    if (dict[key] !== undefined) el.setAttribute('aria-label', dict[key]);
   });
   // Toggle button shows the language you'd switch TO
   document.querySelectorAll('[data-lang-label]').forEach(el => {

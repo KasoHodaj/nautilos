@@ -1,0 +1,12 @@
+# Windows / OneDrive / macOS
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Editor & local tool settings
+.vscode/
+.claude/settings.local.json
+
+# AI agent skills (εργαλεία δουλειάς, όχι μέρος του site)
+.agents/
+skills-lock.json
