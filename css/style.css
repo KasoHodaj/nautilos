@@ -2261,6 +2261,30 @@ summary:focus-visible {
   stroke-linejoin: round;
 }
 
+/* Other places on the map (not stops): quieter white dots, smaller labels */
+.day-map-place circle,
+.day-map-legend-place {
+  fill: rgba(255, 255, 255, 0.85);
+  stroke: var(--navy-deep);
+  stroke-width: 1.5;
+}
+.day-map-legend-stop {
+  fill: var(--gold);
+  stroke: var(--navy-deep);
+  stroke-width: 2;
+}
+.day-map-place-label {
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  fill: rgba(255, 255, 255, 0.8);
+  paint-order: stroke;
+  stroke: var(--navy-deep);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
 /* Plan: fixed departure → places to see (any order) → fixed return */
 .day-port {
   display: grid;
