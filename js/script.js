@@ -1,3 +1,18 @@
+/* ═══ GOOGLE REVIEWS — settings ═══
+   The "Guest Reviews" section loads the latest reviews from the business's
+   Google profile on every visit. It stays hidden until both values are set.
+   Setup (see README.md): a Google Maps Platform API key restricted to this
+   website + "Maps JavaScript API" and "Places API (New)", and the Place ID. */
+const GOOGLE_REVIEWS = {
+  apiKey: '',      // e.g. 'AIza...'
+  placeId: '',     // e.g. 'ChIJ...'
+  minRating: 4,    // show only reviews with at least this many stars
+  maxReviews: 3    // Google returns up to 5 reviews; show at most this many
+};
+const reviewsSection = document.getElementById('reviews');
+const reviewsEnabled = Boolean(GOOGLE_REVIEWS.apiKey && GOOGLE_REVIEWS.placeId && reviewsSection);
+// Unhide before the reveal-on-scroll code below measures the page
+if (reviewsEnabled) reviewsSection.hidden = false;
 
 /* ─── CURSOR (desktop/mouse only — skipped on touch devices) ─── */
 const isTouchDevice = window.matchMedia('(hover: none), (pointer: coarse)').matches;
@@ -390,12 +405,13 @@ const I18N = {
     'contact.hoursLabel': 'Season & Hours',
     'contact.hoursValue': 'May – October',
     'contact.phoneLabel': 'Phone',
-    'testi.eyebrow': 'Guest Stories',
+    'testi.eyebrow': 'Guest Reviews',
     'testi.title': 'Words from the <em>Open Sea</em>',
-    'testi.q1': '"An absolutely magical day. The crew knew every hidden cove and the welcome drinks were a wonderful touch. We\'ll be back every summer."',
-    'testi.a1': 'Maria S., Athens',
-    'testi.q2': '"Paxos from the sea is a different world entirely. Pristine water, impeccable service, and a sunset that felt painted. Truly unforgettable."',
-    'testi.a2': 'James & Clara T., London',
+    'testi.all': 'Read all reviews on Google',
+    'testi.note': 'A selection of our reviews on Google.',
+    'testi.count': '{n} reviews on Google',
+    'testi.rating': 'Rated {r} out of 5',
+    'testi.stars': '{n} out of 5 stars',
     'footer.desc': 'Boat tours to the Blue Caves, island cruises, and transfers in the Ionian Sea. Gaios, Paxos, Greece. Available May–October.',
     'footer.newsPlaceholder': 'Your email address',
     'footer.newsBtn': 'Coming Soon',
@@ -542,12 +558,13 @@ const I18N = {
     'contact.hoursLabel': 'Σεζόν & Ωράριο',
     'contact.hoursValue': 'Μάιος – Οκτώβριος',
     'contact.phoneLabel': 'Τηλέφωνο',
-    'testi.eyebrow': 'Εντυπώσεις Επισκεπτών',
+    'testi.eyebrow': 'Κριτικές Επισκεπτών',
     'testi.title': 'Λόγια από την <em>Ανοιχτή Θάλασσα</em>',
-    'testi.q1': '«Μια πραγματικά μαγική μέρα. Το πλήρωμα ήξερε κάθε κρυφό όρμο και τα ποτά καλωσορίσματος ήταν υπέροχη λεπτομέρεια. Θα ερχόμαστε κάθε καλοκαίρι.»',
-    'testi.a1': 'Μαρία Σ., Αθήνα',
-    'testi.q2': '«Οι Παξοί από τη θάλασσα είναι ένας εντελώς διαφορετικός κόσμος. Πεντακάθαρα νερά, άψογη εξυπηρέτηση και ένα ηλιοβασίλεμα σαν πίνακας ζωγραφικής.»',
-    'testi.a2': 'James & Clara T., Λονδίνο',
+    'testi.all': 'Δείτε όλες τις κριτικές στο Google',
+    'testi.note': 'Επιλογή από τις κριτικές μας στο Google.',
+    'testi.count': '{n} κριτικές στο Google',
+    'testi.rating': 'Βαθμολογία {r} στα 5',
+    'testi.stars': '{n} στα 5 αστέρια',
     'footer.desc': 'Εκδρομές στις Γαλάζιες Σπηλιές, κρουαζιέρες και μεταφορές στο Ιόνιο. Γάιος, Παξοί. Διαθέσιμο Μάιο–Οκτώβριο.',
     'footer.newsPlaceholder': 'Η διεύθυνση email σας',
     'footer.newsBtn': 'Έρχεται Σύντομα',
@@ -594,6 +611,7 @@ function applyLang(lang) {
   document.querySelectorAll('[data-lang-label]').forEach(el => {
     el.textContent = lang === 'en' ? 'ΕΛ' : 'EN';
   });
+  renderReviews();
 }
 
 function toggleLang() {
@@ -602,3 +620,133 @@ function toggleLang() {
 
 // The HTML is already in English; just make sure the toggle offers ΕΛ
 document.querySelectorAll('[data-lang-label]').forEach(el => { el.textContent = 'ΕΛ'; });
+
+/* ─── GOOGLE REVIEWS ───
+   Loads the Google Maps JavaScript API only when the section is about to be
+   seen, fetches the place's rating and reviews, and shows the good ones
+   (GOOGLE_REVIEWS.minRating and up). The review text stays in the language it
+   was written in. If anything fails, only the "Read all reviews" link remains. */
+let reviewsData = null; // { rating, count, reviews: [...] }
+
+function reviewsT(key, vars) {
+  let str = (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || '';
+  Object.keys(vars || {}).forEach(k => { str = str.replace('{' + k + '}', vars[k]); });
+  return str;
+}
+
+function renderReviews() {
+  if (!reviewsData) return;
+  const locale = currentLang === 'el' ? 'el-GR' : 'en-GB';
+  const summary = document.getElementById('reviewsSummary');
+  const grid = document.getElementById('reviewsGrid');
+
+  if (reviewsData.rating && reviewsData.count) {
+    const r = reviewsData.rating.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    summary.textContent = '';
+    const star = document.createElement('span');
+    star.className = 'reviews-star';
+    star.setAttribute('aria-hidden', 'true');
+    star.textContent = '★ ';
+    const rating = document.createElement('span');
+    rating.textContent = r;
+    rating.setAttribute('aria-label', reviewsT('testi.rating', { r }));
+    summary.append(star, rating, ' · ' + reviewsT('testi.count', { n: reviewsData.count.toLocaleString(locale) }));
+    summary.hidden = false;
+  }
+
+  const dateFmt = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' });
+  grid.textContent = '';
+  reviewsData.reviews.forEach(rv => {
+    const card = document.createElement('figure');
+    card.className = 'testi-card';
+
+    const stars = document.createElement('div');
+    stars.className = 'testi-stars';
+    stars.setAttribute('role', 'img');
+    stars.setAttribute('aria-label', reviewsT('testi.stars', { n: rv.rating }));
+    stars.textContent = '★'.repeat(rv.rating);
+
+    const quote = document.createElement('blockquote');
+    quote.className = 'testi-quote';
+    if (rv.lang) quote.lang = rv.lang;
+    quote.textContent = '“' + rv.text + '”';
+
+    const author = document.createElement('figcaption');
+    author.className = 'testi-author';
+    const name = document.createElement(rv.uri ? 'a' : 'span');
+    name.textContent = rv.author;
+    if (rv.uri) { name.href = rv.uri; name.target = '_blank'; name.rel = 'noopener noreferrer'; }
+    author.append(name);
+    if (rv.date) {
+      const date = document.createElement('span');
+      date.className = 'testi-date';
+      date.textContent = dateFmt.format(rv.date);
+      author.append(date);
+    }
+
+    card.append(stars, quote, author);
+    grid.append(card);
+  });
+}
+
+function loadPlacesLibrary(apiKey) {
+  return new Promise((resolve, reject) => {
+    if (window.google && google.maps && google.maps.importLibrary) {
+      google.maps.importLibrary('places').then(resolve, reject);
+      return;
+    }
+    window.__nautilosMapsReady = () => {
+      delete window.__nautilosMapsReady;
+      google.maps.importLibrary('places').then(resolve, reject);
+    };
+    window.gm_authFailure = () => reject(new Error('Google Maps API key rejected'));
+    const script = document.createElement('script');
+    script.src = 'https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(apiKey) +
+      '&v=weekly&loading=async&callback=__nautilosMapsReady';
+    script.async = true;
+    script.onerror = () => reject(new Error('Google Maps API failed to load'));
+    document.head.appendChild(script);
+  });
+}
+
+async function loadGoogleReviews() {
+  try {
+    const { Place } = await loadPlacesLibrary(GOOGLE_REVIEWS.apiKey);
+    const place = new Place({ id: GOOGLE_REVIEWS.placeId });
+    await place.fetchFields({ fields: ['rating', 'userRatingCount', 'reviews', 'googleMapsURI'] });
+
+    if (place.googleMapsURI) document.getElementById('reviewsLink').href = place.googleMapsURI;
+
+    const reviews = (place.reviews || [])
+      .map(r => ({
+        rating: Math.round(r.rating || 0),
+        text: (r.originalText || r.text || '').trim(),
+        lang: r.originalTextLanguageCode || r.textLanguageCode || '',
+        author: (r.authorAttribution && r.authorAttribution.displayName) || 'Google user',
+        uri: (r.authorAttribution && r.authorAttribution.uri) || '',
+        date: r.publishTime ? new Date(r.publishTime) : null
+      }))
+      .filter(r => r.rating >= GOOGLE_REVIEWS.minRating && r.text)
+      .sort((a, b) => (b.rating - a.rating) || ((b.date || 0) - (a.date || 0)))
+      .slice(0, GOOGLE_REVIEWS.maxReviews);
+
+    reviewsData = { rating: place.rating, count: place.userRatingCount, reviews };
+    renderReviews();
+  } catch (err) {
+    // Leave the section with just the "Read all reviews on Google" link
+    if (window.console) console.warn('Google reviews could not be loaded:', err);
+  }
+}
+
+if (reviewsEnabled) {
+  document.getElementById('reviewsLink').href =
+    'https://www.google.com/maps/place/?q=place_id:' + encodeURIComponent(GOOGLE_REVIEWS.placeId);
+  if ('IntersectionObserver' in window) {
+    const reviewsObs = new IntersectionObserver(entries => {
+      if (entries.some(e => e.isIntersecting)) { reviewsObs.disconnect(); loadGoogleReviews(); }
+    }, { rootMargin: '600px 0px' });
+    reviewsObs.observe(reviewsSection);
+  } else {
+    loadGoogleReviews();
+  }
+}
