@@ -560,11 +560,10 @@ const I18N = {
   }
 };
 
+// The site always opens in English; ΕΛ applies until the page is reloaded or closed.
 let currentLang = 'en';
-try {
-  const saved = localStorage.getItem('nautilos-lang');
-  if (saved === 'el' || saved === 'en') currentLang = saved;
-} catch (e) { /* private browsing — default to en */ }
+// Clear the choice older versions of the site saved, so returning visitors also start in English
+try { localStorage.removeItem('nautilos-lang'); } catch (e) { /* ignore */ }
 
 function applyLang(lang) {
   const dict = I18N[lang];
@@ -595,13 +594,11 @@ function applyLang(lang) {
   document.querySelectorAll('[data-lang-label]').forEach(el => {
     el.textContent = lang === 'en' ? 'ΕΛ' : 'EN';
   });
-  try { localStorage.setItem('nautilos-lang', lang); } catch (e) { /* ignore */ }
 }
 
 function toggleLang() {
   applyLang(currentLang === 'en' ? 'el' : 'en');
 }
 
-// Apply saved language on load (skip if default English, HTML is already English)
-if (currentLang !== 'en') applyLang(currentLang);
-else document.querySelectorAll('[data-lang-label]').forEach(el => { el.textContent = 'ΕΛ'; });
+// The HTML is already in English; just make sure the toggle offers ΕΛ
+document.querySelectorAll('[data-lang-label]').forEach(el => { el.textContent = 'ΕΛ'; });
